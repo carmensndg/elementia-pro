@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elementia | Full Game Portal</title>
+    <style>
+        :root {
+            --bg-dark: #050507;
+            --card-bg: #121216;
+            --neon-blue: #00d4ff;
+            --neon-purple: #9d50bb;
+            --neon-green: #00ff88;
+            --neon-yellow: #f1c40f;
+            --text-main: #e0e0e0;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-dark); color: var(--text-main); margin: 0; scroll-behavior: smooth; overflow-x: hidden; }
+
+        /* Navigasyon */
+        .navbar {
+            width: 100%; padding: 15px 0; background: rgba(18, 18, 22, 0.95);
+            display: flex; justify-content: center; gap: 20px; border-bottom: 1px solid #333;
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .lab-special { 
+            background: linear-gradient(45deg, #00d4ff, #9d50bb); color: white; border: none;
+            padding: 10px 20px; border-radius: 8px; font-weight: 800; text-decoration: none; transition: 0.3s;
+        }
+        .lab-special:hover { transform: scale(1.05); box-shadow: 0 0 15px var(--neon-purple); }
+
+        .section-title { text-align: center; margin-top: 50px; font-size: 2.5rem; letter-spacing: 5px; color: var(--neon-blue); text-transform: uppercase; }
+        .game-container { display: flex; flex-direction: column; align-items: center; padding: 40px 20px; min-height: 80vh; }
+
+        /* OYUN 1: TAM PERİYODİK TABLO */
+        .header-panel { display: flex; gap: 50px; margin-bottom: 20px; background: #1a1a1e; padding: 15px 40px; border-radius: 50px; border: 1px solid #333; }
+        .stat-box { text-align: center; }
+        .stat-label { font-size: 0.7rem; color: #888; text-transform: uppercase; }
+        .stat-value { font-size: 1.8rem; font-weight: 900; color: var(--neon-green); }
+
+        .spawner-box {
+            background: var(--card-bg); border: 2px solid var(--neon-blue); border-radius: 20px;
+            padding: 20px; margin-bottom: 30px; text-align: center; width: 220px;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.15);
+        }
+        #activeSymbol { font-size: 3.5rem; font-weight: 900; color: white; text-shadow: 0 0 15px var(--neon-blue); cursor: grab; }
+
+        .periodic-table {
+            display: grid; grid-template-columns: repeat(18, 52px); grid-template-rows: repeat(10, 60px);
+            gap: 4px; background: rgba(255,255,255,0.01); padding: 15px; border-radius: 15px; border: 1px solid #222;
+        }
+        .cell { width: 52px; height: 60px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; transition: 0.3s; }
+        .fixed { background: rgba(255, 255, 255, 0.03); color: #444; border: 1px solid #1a1a1a; cursor: default; }
+        .slot { background: rgba(0, 212, 255, 0.05); border: 1px dashed #00d4ff; color: transparent; cursor: pointer; }
+        .slot.correct { background: var(--neon-purple); color: white; border: none; box-shadow: 0 0 15px var(--neon-purple); animation: pop 0.4s; font-size: 1rem; }
+
+        /* OYUN 2: HAFIZA */
+        .memory-grid { display: grid; grid-template-columns: repeat(5, 90px); gap: 15px; perspective: 1000px; justify-content: center; }
+        .memory-card { width: 85px; height: 110px; position: relative; cursor: pointer; transition: transform 0.6s; transform-style: preserve-3d; }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 2px solid #333; font-weight: bold; }
+        .card-front { background: var(--card-bg); color: #444; font-size: 1.5rem; }
+        .card-back { background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple)); color: white; transform: rotateY(180deg); font-size: 1.5rem; }
+        .memory-card.flipped { transform: rotateY(180deg); }
+        .memory-card.matched .card-back { background: var(--neon-green); color: black; border-color: var(--neon-green); }
+
+        /* OYUN 3: AVCI */
+        .hunter-area { width: 350px; height: 450px; background: #08080a; border: 2px solid #333; border-radius: 25px; position: relative; overflow: hidden; margin-bottom: 20px; }
+        .falling-el { position: absolute; top: -60px; left: 50%; transform: translateX(-50%); font-size: 3rem; font-weight: 900; color: var(--neon-blue); }
+        .hunter-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+        .btn-hunt { padding: 12px 25px; border: none; border-radius: 10px; font-weight: 900; cursor: pointer; transition: 0.3s; font-size: 0.9rem; }
+        .metal { background: #ffd700; color: black; }
+        .ametal { background: #00ff88; color: black; }
+        .soygaz { background: var(--neon-yellow); color: black; }
+        /* Ana Kontrol Butonları (Başlat / Karıştır) */
+.btn-main {
+    background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+    color: white;
+    padding: 15px 40px;
+    border-radius: 50px;
+    font-weight: 800;
+    cursor: pointer;
+    border: none;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+}
+
+.btn-main:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px rgba(157, 80, 187, 0.7);
+    letter-spacing: 2px;
+}
+
+/* Element Avcısı Kategorileri (Metal, Ametal, Soygaz) */
+.btn-hunt {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+}
+
+/* Metal Butonu - Altın Parlaklığı */
+.metal {
+    background: linear-gradient(135deg, #ffd700, #ffae00);
+    color: black;
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+}
+.metal:hover {
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.8);
+    transform: translateY(-3px);
+}
+
+/* Ametal Butonu - Neon Yeşil Parlaklığı */
+.ametal {
+    background: linear-gradient(135deg, #00ff88, #00bd65);
+    color: black;
+    box-shadow: 0 4px 15px rgba(0, 255, 136, 0.4);
+}
+.ametal:hover {
+    box-shadow: 0 0 25px rgba(0, 255, 136, 0.8);
+    transform: translateY(-3px);
+}
+
+/* Soygaz Butonu - Elektrik Sarısı Parlaklığı */
+.soygaz {
+    background: linear-gradient(135deg, #f1c40f, #f39c12);
+    color: black;
+    box-shadow: 0 4px 15px rgba(241, 196, 15, 0.4);
+}
+.soygaz:hover {
+    box-shadow: 0 0 25px rgba(241, 196, 15, 0.8);
+    transform: translateY(-3px);
+}
+
+/* Oyun Durdurulduğunda Butonun Rengi */
+#startBtn[style*="background: red"] {
+    background: linear-gradient(45deg, #ff4b2b, #ff416c) !important;
+    box-shadow: 0 0 20px rgba(255, 75, 43, 0.5) !important;
+}
+
+        hr { border: 0; height: 1px; background: linear-gradient(to right, transparent, #333, transparent); width: 80%; margin: 60px auto; }
+        @keyframes pop { 0% { transform: scale(0.5); } 100% { transform: scale(1); } }
+
+        .lab-special { 
+            background: linear-gradient(45deg, #00d4ff, #9d50bb) !important;
+            color: white !important;
+            border: none !important;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Yaylanma efekti */
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+            position: relative;
+            overflow: hidden; }
+        /* Style etiketi içine ekle veya eskisini bununla değiştir */
+
+        .lab-special:hover {
+            transform: scale(1.1) translateY(-3px); /* Büyüme ve yukarı kayma */
+            box-shadow: 0 8px 25px rgba(157, 80, 187, 0.6);
+            color: #fff !important;
+            letter-spacing: 2px; /* Harfler açılır */
+        }
+
+        /* Butonun içinden geçen parlama efekti */
+        .lab-special::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 20%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(30deg);
+            transition: all 0.5s;
+        }
+
+        .lab-special:hover::after {
+            left: 120%; /* Fare gelince ışık soldan sağa kayar */
+        }
+        /* Yarımetal Butonu - Neon Mor Parlaklığı */
+.yarimetal {
+    background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+    color: white;
+    box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
+}
+.yarimetal:hover {
+    box-shadow: 0 0 25px rgba(108, 92, 231, 0.8);
+    transform: translateY(-3px);
+}
+
+    </style>
+</head>
+<div style="position: fixed; bottom: 3%; right: 20px; font-size: 0.8rem; color: #555; font-family: monospace;">
+    Developed by <span style="color: var(--neon-blue);">Zeliha Nur Maden</span>
+</div>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="nav-link lab-special">Periyodik Tablo</a>
+    <a href="lab.html" class="nav-link lab-special">Laboratuvar</a>
+    <a href="oyun.html" class="nav-link lab-special">Oyunlar</a>
+</nav>
+
+<div id="table-game" class="game-container">
+    <h1 class="section-title">Element Master</h1>
+    <div class="header-panel">
+        <div class="stat-box"><div class="stat-label">SKOR</div><div id="score" class="stat-value">0</div></div>
+        <div class="stat-box"><div class="stat-label">KALAN</div><div id="remaining" class="stat-value" style="color:var(--neon-blue)">35</div></div>
+    </div>
+    <div class="spawner-box"><div id="activeSymbol" draggable="true">?</div></div>
+    <div id="table" class="periodic-table"></div>
+</div>
+
+<hr>
+
+<div id="memory-game" class="game-container">
+    <h1 class="section-title">Hafıza Kartları</h1>
+    <div id="memoryGrid" class="memory-grid"></div>
+    <button class="btn-main" style="margin-top:20px;" onclick="initMemory()">Kartları Karıştır</button>
+</div>
+
+<hr>
+
+<div id="hunter-game" class="game-container">
+    <h1 class="section-title">Element Avcısı</h1>
+    <button id="startBtn" class="btn-main" onclick="toggleHunter()">OYUNU BAŞLAT</button>
+    <div class="header-panel" style="gap:30px; padding: 10px 30px;">
+        <div class="stat-box"><div class="stat-label">CAN</div><div id="lives" class="stat-value" style="color:red">3</div></div>
+        <div class="stat-box"><div class="stat-label">SKOR</div><div id="huntScore" class="stat-value">0</div></div>
+    </div>
+    <div class="hunter-area">
+        <div id="fallingElement" class="falling-el">?</div>
+    </div>
+   <div class="hunter-controls">
+    <button class="btn-hunt metal" onclick="catchEl('metal')">METAL</button>
+    <button class="btn-hunt ametal" onclick="catchEl('ametal')">AMETAL</button>
+    <button class="btn-hunt yarimetal" onclick="catchEl('yarimetal')">YARIMETAL</button> <button class="btn-hunt soygaz" onclick="catchEl('soygaz')">SOYGAZ</button>
+</div>
+</div>
+
+<script>
+    // 1. OYUN: 118 ELEMENTLİK TAM TABLO VERİSİ
+    const targetElements = ["H","He","Li","Be","B","C","N","O","F","Ne","Na","Mg","Al","Si","P","S","Cl","Ar","K","Ca","Cr","Mn","Fe","Co","Ni","Cu","Zn","Br","Ag","Sn","I","Ba","Au","Hg","Pb"];
+    
+    const fullTable = [
+        {s:"H", r:1, c:1}, {s:"He", r:1, c:18},
+        {s:"Li", r:2, c:1}, {s:"Be", r:2, c:2}, {s:"B", r:2, c:13}, {s:"C", r:2, c:14}, {s:"N", r:2, c:15}, {s:"O", r:2, c:16}, {s:"F", r:2, c:17}, {s:"Ne", r:2, c:18},
+        {s:"Na", r:3, c:1}, {s:"Mg", r:3, c:2}, {s:"Al", r:3, c:13}, {s:"Si", r:3, c:14}, {s:"P", r:3, c:15}, {s:"S", r:3, c:16}, {s:"Cl", r:3, c:17}, {s:"Ar", r:3, c:18},
+        {s:"K", r:4, c:1}, {s:"Ca", r:4, c:2}, {s:"Sc", r:4, c:3}, {s:"Ti", r:4, c:4}, {s:"V", r:4, c:5}, {s:"Cr", r:4, c:6}, {s:"Mn", r:4, c:7}, {s:"Fe", r:4, c:8}, {s:"Co", r:4, c:9}, {s:"Ni", r:4, c:10}, {s:"Cu", r:4, c:11}, {s:"Zn", r:4, c:12}, {s:"Ga", r:4, c:13}, {s:"Ge", r:4, c:14}, {s:"As", r:4, c:15}, {s:"Se", r:4, c:16}, {s:"Br", r:4, c:17}, {s:"Kr", r:4, c:18},
+        {s:"Rb", r:5, c:1}, {s:"Sr", r:5, c:2}, {s:"Y", r:5, c:3}, {s:"Zr", r:5, c:4}, {s:"Nb", r:5, c:5}, {s:"Mo", r:5, c:6}, {s:"Tc", r:5, c:7}, {s:"Ru", r:5, c:8}, {s:"Rh", r:5, c:9}, {s:"Pd", r:5, c:10}, {s:"Ag", r:5, c:11}, {s:"Cd", r:5, c:12}, {s:"In", r:5, c:13}, {s:"Sn", r:5, c:14}, {s:"Sb", r:5, c:15}, {s:"Te", r:5, c:16}, {s:"I", r:5, c:17}, {s:"Xe", r:5, c:18},
+        {s:"Cs", r:6, c:1}, {s:"Ba", r:6, c:2}, {s:"Hf", r:6, c:4}, {s:"Ta", r:6, c:5}, {s:"W", r:6, c:6}, {s:"Re", r:6, c:7}, {s:"Os", r:6, c:8}, {s:"Ir", r:6, c:9}, {s:"Pt", r:6, c:10}, {s:"Au", r:6, c:11}, {s:"Hg", r:6, c:12}, {s:"Tl", r:6, c:13}, {s:"Pb", r:6, c:14}, {s:"Bi", r:6, c:15}, {s:"Po", r:6, c:16}, {s:"At", r:6, c:17}, {s:"Rn", r:6, c:18},
+        {s:"Fr", r:7, c:1}, {s:"Ra", r:7, c:2}, {s:"Rf", r:7, c:4}, {s:"Db", r:7, c:5}, {s:"Sg", r:7, c:6}, {s:"Bh", r:7, c:7}, {s:"Hs", r:7, c:8}, {s:"Mt", r:7, c:9}, {s:"Ds", r:7, c:10}, {s:"Rg", r:7, c:11}, {s:"Cn", r:7, c:12}, {s:"Nh", r:7, c:13}, {s:"Fl", r:7, c:14}, {s:"Mc", r:7, c:15}, {s:"Lv", r:7, c:16}, {s:"Ts", r:7, c:17}, {s:"Og", r:7, c:18},
+        // Lantanitler
+        {s:"La", r:9, c:3}, {s:"Ce", r:9, c:4}, {s:"Pr", r:9, c:5}, {s:"Nd", r:9, c:6}, {s:"Pm", r:9, c:7}, {s:"Sm", r:9, c:8}, {s:"Eu", r:9, c:9}, {s:"Gd", r:9, c:10}, {s:"Tb", r:9, c:11}, {s:"Dy", r:9, c:12}, {s:"Ho", r:9, c:13}, {s:"Er", r:9, c:14}, {s:"Tm", r:9, c:15}, {s:"Yb", r:9, c:16}, {s:"Lu", r:9, c:17},
+        // Aktinitler
+        {s:"Ac", r:10, c:3}, {s:"Th", r:10, c:4}, {s:"Pa", r:10, c:5}, {s:"U", r:10, c:6}, {s:"Np", r:10, c:7}, {s:"Pu", r:10, c:8}, {s:"Am", r:10, c:9}, {s:"Cm", r:10, c:10}, {s:"Bk", r:10, c:11}, {s:"Cf", r:10, c:12}, {s:"Es", r:10, c:13}, {s:"Fm", r:10, c:14}, {s:"Md", r:10, c:15}, {s:"No", r:10, c:16}, {s:"Lr", r:10, c:17}
+    ];
+
+    let tScore = 0;
+    let tPool = fullTable.filter(el => targetElements.includes(el.s)).sort(() => Math.random() - 0.5);
+    let tCurrent = null;
+
+    function initTable() {
+        const table = document.getElementById('table');
+        table.innerHTML = '';
+        for(let r=1; r<=10; r++) {
+            for(let c=1; c<=18; c++) {
+                const el = fullTable.find(e => e.r === r && e.c === c);
+                const div = document.createElement('div');
+                div.className = 'cell';
+                if(!el) { table.appendChild(div); continue; }
+                
+                div.style.gridRow = r; div.style.gridColumn = c;
+                if(targetElements.includes(el.s)) {
+                    div.className += ' slot';
+                    div.dataset.symbol = el.s;
+                    div.ondragover = e => e.preventDefault();
+                    div.ondrop = () => handleTableDrop(div);
+                } else {
+                    div.className += ' fixed';
+                    div.innerText = el.s;
+                }
+                table.appendChild(div);
+            }
+        }
+        nextT();
+    }
+
+    function nextT() {
+        if(tPool.length === 0) { document.getElementById('activeSymbol').innerText = "🏆"; return; }
+        tCurrent = tPool.pop();
+        document.getElementById('activeSymbol').innerText = tCurrent.s;
+        document.getElementById('remaining').innerText = tPool.length + 1;
+    }
+
+    function handleTableDrop(div) {
+        if(div.dataset.symbol === tCurrent.s) {
+            div.classList.add('correct'); div.innerText = tCurrent.s;
+            tScore += 25; document.getElementById('score').innerText = tScore;
+            nextT();
+        }
+    }
+    document.getElementById('activeSymbol').ondragstart = e => e.dataTransfer.setData('text', tCurrent.s);
+
+    // 2. OYUN: HAFIZA
+    // 1. Havuzumuzu (35 Element) Tanımlıyoruz
+const allElementsPool = [
+    "H","He","Li","Be","B","C","N","O","F","Ne",
+    "Na","Mg","Al","Si","P","S","Cl","Ar","K","Ca",
+    "Cr","Mn","Fe","Co","Ni","Cu","Zn","Br","Ag","Sn",
+    "I","Ba","Au","Hg","Pb"
+];
+
+let flipped = [];
+
+function initMemory() {
+    const grid = document.getElementById('memoryGrid');
+    grid.innerHTML = '';
+    flipped = []; // Flipped dizisini her seferinde sıfırla
+
+    // 2. Havuzdan Rastgele 10 Element Seçme
+    // Havuzu karıştırıp ilk 10 tanesini alıyoruz
+    let selectedElements = [...allElementsPool]
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 10);
+
+    // 3. Seçilen 10 Elementten Çiftleri Oluşturma (Toplam 20 Kart)
+    let deck = [...selectedElements, ...selectedElements].sort(() => Math.random() - 0.5);
+
+    deck.forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'memory-card';
+        
+        // Kartın görsel yapısı (Ön ve Arka yüz)
+        card.innerHTML = `
+            <div class="card-front">?</div>
+            <div class="card-back">${s}</div>
+        `;
+
+        card.onclick = () => {
+            // Aynı karta tıklanmasını veya 2'den fazla kart açılmasını engelle
+            if(flipped.length < 2 && !card.classList.contains('flipped')) {
+                card.classList.add('flipped');
+                flipped.push(card);
+                
+                if(flipped.length === 2) {
+                    const firstVal = flipped[0].querySelector('.card-back').innerText;
+                    const secondVal = flipped[1].querySelector('.card-back').innerText;
+
+                    if(firstVal === secondVal) {
+                        // Eşleşme durumu
+                        flipped.forEach(c => c.classList.add('matched'));
+                        flipped = [];
+                    } else {
+                        // Eşleşmeme durumu - 800ms sonra geri kapat
+                        setTimeout(() => {
+                            flipped.forEach(c => c.classList.remove('flipped'));
+                            flipped = [];
+                        }, 800);
+                    }
+                }
+            }
+        };
+        grid.appendChild(card);
+    });
+}
+
+    // 3. OYUN: AVCI (DURDUR/BAŞLAT + SOYGAZ)
+    const hData = [
+        {s:"H",t:"ametal"}, {s:"He",t:"soygaz"},  {s:"Li",t:"metal"}, {s:"Be",t:"metal"}, {s:"B",t:"yarimetal"},
+        {s:"C",t:"ametal"}, {s:"N",t:"ametal"}, {s:"O",t:"ametal"}, {s:"F",t:"ametal"}, {s:"Ne",t:"soygaz"},
+        {s:"Na",t:"metal"}, {s:"Mg",t:"metal"}, {s:"Al",t:"metal"}, {s:"Si",t:"yarimetal"}, {s:"P",t:"ametal"},
+        {s:"S",t:"ametal"}, {s:"Cl",t:"ametal"}, {s:"Ar",t:"soygaz"}, {s:"K",t:"metal"}, {s:"Ca",t:"metal"}, 
+        {s:"Cr",t:"metal"}, {s:"Mn",t:"metal"}, {s:"Fe",t:"metal"}, {s:"Co",t:"metal"}, {s:"Ni",t:"metal"}, 
+        {s:"Cu",t:"metal"}, {s:"Zn",t:"metal"}, {s:"Br",t:"ametal"}, {s:"Ag",t:"metal"}, {s:"Sn",t:"metal"}, 
+        {s:"I",t:"ametal"}, {s:"Ba",t:"metal"}, {s:"Au",t:"metal"}, {s:"Hg",t:"metal"}, {s:"Pb",t:"metal"}, 
+        
+
+    ];
+    let hScore = 0, hLives = 3, hFall = -60, hCurrent = null, hRunning = false, hInterval;
+
+    function toggleHunter() {
+        const btn = document.getElementById('startBtn');
+        if(!hRunning) {
+            hRunning = true; btn.innerText = "OYUNU DURDUR"; btn.style.background = "red";
+            startHLoop();
+        } else {
+            hRunning = false; btn.innerText = "OYUNU DEVAM ETTİR"; btn.style.background = "var(--neon-blue)";
+            clearInterval(hInterval);
+        }
+    }
+
+    function startHLoop() {
+        if(!hCurrent) spawnH();
+        hInterval = setInterval(() => {
+            if(hRunning) {
+                hFall += 2 + (hScore/15);
+                document.getElementById('fallingElement').style.top = hFall + "px";
+                if(hFall > 450) { hLives--; updateH(); }
+            }
+        }, 50);
+    }
+
+    function spawnH() { 
+        hCurrent = hData[Math.floor(Math.random()*hData.length)]; 
+        document.getElementById('fallingElement').innerText = hCurrent.s; 
+        hFall = -60; 
+    }
+
+    function catchEl(t) {
+        if(!hRunning) return;
+        if(t === hCurrent.t) { hScore++; document.getElementById('huntScore').innerText = hScore; spawnH(); }
+        else { hLives--; updateH(); }
+    }
+
+    function updateH() {
+        document.getElementById('lives').innerText = hLives;
+        if(hLives <= 0) {
+            alert("Oyun Bitti! Skor: " + hScore);
+            hScore = 0; hLives = 3; hRunning = false;
+            document.getElementById('huntScore').innerText = 0;
+            document.getElementById('lives').innerText = 3;
+            document.getElementById('startBtn').innerText = "YENİDEN BAŞLAT";
+            clearInterval(hInterval);
+        }
+        spawnH();
+    }
+
+    initTable();
+    initMemory();
+</script>
+</body>
+</html>

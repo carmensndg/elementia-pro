@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lityum (Li) | Elementia Detay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050507;
+            --card-bg: #121216;
+            --neon-lithium: #ff8d8d; /* Alkali metal tonu */
+            --text-main: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 850px;
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 15px rgba(255, 141, 141, 0.1);
+            border: 1px solid #222;
+            border-top: 5px solid var(--neon-lithium);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .title-area h1 { 
+            margin: 0; 
+            font-size: 3rem; 
+            color: var(--neon-lithium); 
+            text-shadow: 0 0 15px rgba(255, 141, 141, 0.2);
+        }
+        .title-area p { margin: 5px 0 0; color: #888; font-style: italic; }
+
+        .element-badge {
+            width: 110px; height: 110px;
+            background: linear-gradient(135deg, var(--neon-lithium), #ff5252);
+            color: #000;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            border-radius: 15px; font-weight: bold;
+            box-shadow: 0 0 20px rgba(255, 141, 141, 0.3);
+        }
+
+        .element-badge .num { font-size: 1.3rem; }
+        .element-badge .sym { font-size: 3rem; line-height: 1; }
+
+        .chem-identity {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .info-box {
+            background: rgba(255, 141, 141, 0.03);
+            border: 1px solid rgba(255, 141, 141, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .info-box:hover { border-color: var(--neon-lithium); transform: translateY(-3px); }
+
+        .info-box span { display: block; color: var(--neon-lithium); font-size: 0.7rem; text-transform: uppercase; margin-bottom: 8px; font-weight: 800; }
+        .info-box code { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; color: #fff; }
+
+        .trends-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .trend-card {
+            background: #1a1a1e;
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 3px solid var(--neon-lithium);
+            transition: 0.3s;
+        }
+        .trend-card:hover { background: #222; }
+
+        .trend-card h4 { margin: 0 0 8px 0; color: var(--neon-lithium); font-size: 0.9rem; text-transform: uppercase; }
+        .trend-card p { margin: 0; font-size: 0.9rem; color: #bbb; line-height: 1.5; }
+
+        .content h3 { 
+            color: white; 
+            border-bottom: 1px solid #333; 
+            padding-bottom: 10px; 
+            margin-top: 30px; 
+            font-size: 1.4rem;
+        }
+        .content p { line-height: 1.7; color: #ccc; font-size: 1rem; }
+        .content strong { color: var(--neon-lithium); }
+
+        .back-btn {
+            display: inline-block; 
+            margin-top: 30px;
+            text-decoration: none; 
+            background: linear-gradient(45deg, var(--neon-lithium), #ff5252);
+            color: #000;
+            padding: 12px 25px; 
+            border-radius: 10px; 
+            font-weight: 800;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover { 
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 141, 141, 0.4);
+        }
+
+        @media (max-width: 600px) {
+            .chem-identity, .trends-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="title-area">
+            <h1>Lityum (Lithium)</h1>
+            <p>Modern dünyanın enerji deposu ve en hafif metal.</p>
+        </div>
+        <div class="element-badge">
+            <span class="num">3</span>
+            <span class="sym">Li</span>
+        </div>
+    </div>
+
+    <div class="chem-identity">
+        <div class="info-box">
+            <span>Elektron Dizilimi</span>
+            <code>1s² 2s¹</code>
+        </div>
+        <div class="info-box">
+            <span>Yükseltgenme</span>
+            <code>+1</code>
+        </div>
+        <div class="info-box">
+            <span>Atom Kütlesi</span>
+            <code>6.941 u</code>
+        </div>
+    </div>
+
+    <div class="trends-grid">
+        <div class="trend-card">
+            <h4>Elektronegatiflik</h4>
+            <p>0.98 (Pauling) - Çok düşüktür (Metal karakteri).</p>
+        </div>
+        <div class="trend-card">
+            <h4>Elektron İlgisi</h4>
+            <p>59.6 kJ/mol - Düşüktür (Elektron vermeyi tercih eder).</p>
+        </div>
+        <div class="trend-card">
+            <h4>Metalik / Ametalik</h4>
+            <p>Yüksek Metalik karakter (Alkali Metal).</p>
+        </div>
+        <div class="trend-card">
+            <h4>Oksit Karakteri</h4>
+            <p>Bazik Oksit (Örn: $Li_2O$ suyla baz oluşturur).</p>
+        </div>
+    </div>
+
+    <div class="content">
+        <h3>Kimyasal Kimlik</h3>
+        <p>
+            Lityum, periyodik tablonun 1. grubunda (1A) yer alan aktif bir metaldir. Değerlik katmanındaki tek elektronunu ($2s^1$) kaybederek kararlı <strong>+1</strong> değerlikli iyonlar oluşturmaya çok yatkındır. Bu yüksek reaktifliği nedeniyle doğada asla saf halde bulunmaz.
+        </p>
+
+        
+
+        <h3>Özellikler ve Kullanım</h3>
+        <p>
+            Gümüşümsü beyaz renkte, suyun yarısı kadar yoğunluğa sahip çok hafif bir katıdır. Günümüzde lityum-iyon pillerin ana maddesi olmasıyla stratejik bir öneme sahiptir. Ayrıca cam ve seramik üretiminde erime noktasını düşürmek için kullanılır.
+        </p>
+        
+        
+
+[Image of a lithium-ion battery cross-section]
+
+    </div>
+
+    <a href="../index.html" class="back-btn">← Tabloya Geri Dön</a>
+</div>
+
+</body>
+</html>

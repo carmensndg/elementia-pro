@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon (Ne) | Elementia Detay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050507;
+            --card-bg: #121216;
+            --neon-color: #ff00ff; /* Neon macenta */
+            --noble-purple: #bb86fc; /* Soygaz eflatunu */
+            --text-main: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 850px;
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 15px rgba(255, 0, 255, 0.1);
+            border: 1px solid #222;
+            border-top: 5px solid var(--neon-color);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .title-area h1 { 
+            margin: 0; 
+            font-size: 3rem; 
+            color: var(--neon-color); 
+            text-shadow: 0 0 15px var(--neon-color);
+        }
+        .title-area p { margin: 5px 0 0; color: #888; font-style: italic; }
+
+        .element-badge {
+            width: 110px; height: 110px;
+            background: linear-gradient(135deg, var(--noble-purple), #7e57c2);
+            color: #000;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            border-radius: 15px; font-weight: bold;
+            box-shadow: 0 0 20px rgba(187, 134, 252, 0.3);
+        }
+
+        .element-badge .num { font-size: 1.3rem; }
+        .element-badge .sym { font-size: 3rem; line-height: 1; }
+
+        .chem-identity {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .info-box {
+            background: rgba(187, 134, 252, 0.03);
+            border: 1px solid rgba(187, 134, 252, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .info-box:hover { border-color: var(--neon-color); transform: translateY(-3px); }
+
+        .info-box span { display: block; color: var(--noble-purple); font-size: 0.7rem; text-transform: uppercase; margin-bottom: 8px; font-weight: 800; }
+        .info-box code { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; color: #fff; }
+
+        .trends-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .trend-card {
+            background: #1a1a1e;
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 3px solid var(--neon-color);
+            transition: 0.3s;
+        }
+        .trend-card:hover { background: #222; }
+
+        .trend-card h4 { margin: 0 0 8px 0; color: var(--neon-color); font-size: 0.9rem; text-transform: uppercase; }
+        .trend-card p { margin: 0; font-size: 0.9rem; color: #bbb; line-height: 1.5; }
+
+        .content h3 { 
+            color: white; 
+            border-bottom: 1px solid #333; 
+            padding-bottom: 10px; 
+            margin-top: 30px; 
+            font-size: 1.4rem;
+        }
+        .content p { line-height: 1.7; color: #ccc; font-size: 1rem; }
+        .content strong { color: var(--neon-color); }
+
+        .back-btn {
+            display: inline-block; 
+            margin-top: 30px;
+            text-decoration: none; 
+            background: linear-gradient(45deg, var(--noble-purple), var(--neon-color));
+            color: #000;
+            padding: 12px 25px; 
+            border-radius: 10px; 
+            font-weight: 800;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover { 
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--neon-color);
+        }
+
+        @media (max-width: 600px) {
+            .chem-identity, .trends-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="title-area">
+            <h1>Neon (Neon)</h1>
+            <p>Asaletin ve kararlılığın simgesi, gecelerin ışıltısı.</p>
+        </div>
+        <div class="element-badge">
+            <span class="num">10</span>
+            <span class="sym">Ne</span>
+        </div>
+    </div>
+
+    <div class="chem-identity">
+        <div class="info-box">
+            <span>Elektron Dizilimi</span>
+            <code>1s² 2s² 2p⁶</code>
+        </div>
+        <div class="info-box">
+            <span>Yükseltgenme</span>
+            <code>0</code>
+        </div>
+        <div class="info-box">
+            <span>Atom Kütlesi</span>
+            <code>20.180 u</code>
+        </div>
+    </div>
+
+    <div class="trends-grid">
+        <div class="trend-card">
+            <h4>Elektronegatiflik</h4>
+            <p>Yok (Elektron çekme veya bağ yapma eğilimi göstermez).</p>
+        </div>
+        <div class="trend-card">
+            <h4>Elektron İlgisi</h4>
+            <p>0 kJ/mol (Dışarıdan elektron kabul etmez).</p>
+        </div>
+        <div class="trend-card">
+            <h4>Metalik / Ametalik</h4>
+            <p>Soygaz (Tamamen etkisiz bir ametal karakter).</p>
+        </div>
+        <div class="trend-card">
+            <h4>Oksit Karakteri</h4>
+            <p>Yok (Oksijen dahil hiçbir elementle tepkimeye girmez).</p>
+        </div>
+    </div>
+
+    <div class="content">
+        <h3>Kimyasal Kimlik</h3>
+        <p>
+            Neon, 18. grubun (8A - Soygazlar) ikinci üyesidir. En dış yörüngesi tamamen doludur ($2s^2 2p^6$), bu da ona atomik bir "huzur" sağlar. Hiçbir elementle doğal yollarla bileşik oluşturmaz. Evrende en bol bulunan beşinci element olmasına rağmen Dünya atmosferinde çok nadir bulunur.
+        </p>
+
+        
+
+        <h3>Işıltılı Dünya</h3>
+        <p>
+            Neon dendiğinde akla ilk gelen şey reklam tabelalarıdır. Düşük basınçlı bir tüp içinden elektrik akımı geçirildiğinde Neon gazı karakteristik bir turuncu-kırmızı ışık yayar. Ayrıca vakum tüplerinde, yüksek voltaj göstergelerinde ve dalgıçların kullandığı helyum karışımlarında tercih edilir.
+        </p>
+
+        
+    </div>
+
+    <a href="../index.html" class="back-btn">← Tabloya Geri Dön</a>
+</div>
+
+</body>
+</html>

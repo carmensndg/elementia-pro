@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brom (Br) | Elementia Detay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050507;
+            --card-bg: #121216;
+            --neon-blue: #00d4ff;
+            --neon-purple: #9d50bb;
+            --neon-bromine: #8da4ff; /* Halojen buz mavisi */
+            --bromine-liquid: #a52a2a; /* Sıvı brom kızıllığı */
+            --text-main: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 850px;
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 15px rgba(141, 164, 255, 0.15);
+            border: 1px solid #222;
+            border-top: 5px solid var(--neon-bromine);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .title-area h1 { 
+            margin: 0; 
+            font-size: 3rem; 
+            color: var(--neon-bromine); 
+            text-shadow: 0 0 15px rgba(141, 164, 255, 0.3);
+        }
+        .title-area p { margin: 5px 0 0; color: #888; font-style: italic; }
+
+        .element-badge {
+            width: 110px; height: 110px;
+            background: linear-gradient(135deg, var(--neon-bromine), #5d6dbe);
+            color: #000;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            border-radius: 15px; font-weight: bold;
+            box-shadow: 0 0 20px rgba(141, 164, 255, 0.4);
+        }
+
+        .element-badge .num { font-size: 1.3rem; }
+        .element-badge .sym { font-size: 3rem; line-height: 1; }
+
+        .chem-identity {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .info-box {
+            background: rgba(141, 164, 255, 0.03);
+            border: 1px solid rgba(141, 164, 255, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .info-box:hover { border-color: var(--neon-bromine); transform: translateY(-3px); }
+
+        .info-box span { display: block; color: var(--neon-bromine); font-size: 0.7rem; text-transform: uppercase; margin-bottom: 8px; font-weight: 800; }
+        .info-box code { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; color: #fff; }
+
+        .trends-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .trend-card {
+            background: #1a1a1e;
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 3px solid var(--neon-bromine);
+            transition: 0.3s;
+        }
+        .trend-card:hover { background: #222; }
+
+        .trend-card h4 { margin: 0 0 8px 0; color: var(--neon-blue); font-size: 0.9rem; text-transform: uppercase; }
+        .trend-card p { margin: 0; font-size: 0.9rem; color: #bbb; line-height: 1.5; }
+
+        .content h3 { 
+            color: white; 
+            border-bottom: 1px solid #333; 
+            padding-bottom: 10px; 
+            margin-top: 30px; 
+            font-size: 1.4rem;
+        }
+        .content p { line-height: 1.7; color: #ccc; font-size: 1rem; }
+        .content strong { color: var(--neon-bromine); }
+        .content .warning { color: var(--bromine-liquid); font-weight: bold; }
+
+        .back-btn {
+            display: inline-block; 
+            margin-top: 30px;
+            text-decoration: none; 
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            color: white;
+            padding: 12px 25px; 
+            border-radius: 10px; 
+            font-weight: 800;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover { 
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(157, 80, 187, 0.5);
+        }
+
+        @media (max-width: 600px) {
+            .chem-identity, .trends-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="title-area">
+            <h1>Brom (Bromine)</h1>
+            <p>Doğanın kızıl-kahverengi sıvısı ve halojenler dünyasının ağır üyesi.</p>
+        </div>
+        <div class="element-badge">
+            <span class="num">35</span>
+            <span class="sym">Br</span>
+        </div>
+    </div>
+
+    <div class="chem-identity">
+        <div class="info-box">
+            <span>Elektron Dizilimi</span>
+            <code>[Ar] 3d¹⁰ 4s² 4p⁵</code>
+        </div>
+        <div class="info-box">
+            <span>Yükseltgenme</span>
+            <code>-1, +1, +5</code>
+        </div>
+        <div class="info-box">
+            <span>Atom Kütlesi</span>
+            <code>79.904 u</code>
+        </div>
+    </div>
+
+    <div class="trends-grid">
+        <div class="trend-card">
+            <h4>Elektronegatiflik</h4>
+            <p>2.96 (Pauling) - Elektron çekme kabiliyeti oldukça yüksektir.</p>
+        </div>
+        <div class="trend-card">
+            <h4>Elektron İlgisi</h4>
+            <p>324.6 kJ/mol - Soygaz düzenine geçmek için çok isteklidir.</p>
+        </div>
+        <div class="trend-card">
+            <h4>Fiziksel Hal</h4>
+            <p><strong>Oda sıcaklığında sıvı</strong> halde bulunan tek ametaldir.</p>
+        </div>
+        <div class="trend-card">
+            <h4>Oksit Karakteri</h4>
+            <p>Asidik (Suyla tepkimeye girdiğinde asit çözeltileri oluşturur).</p>
+        </div>
+    </div>
+
+    <div class="content">
+        <h3>Kimyasal Kimlik</h3>
+        <p>
+            Brom, halojenler grubunun (7A) dördüncü elementidir. Oda sıcaklığında koyu <span class="warning">kırmızımsı-kahverengi</span> bir sıvı halindedir ve çok kolay buharlaşarak keskin, rahatsız edici bir koku yayar. Kimyasal olarak flor ve klor kadar olmasa da oldukça aktiftir. Doğada serbest halde bulunmaz; genellikle deniz sularındaki bromür tuzlarından elde edilir.
+        </p>
+        
+        <h3>Biliyor muydunuz?</h3>
+        <p>
+            Bromun ismi, Yunanca "bromos" yani <strong>"kötü koku"</strong> kelimesinden gelir. Ayrıca brom, antik çağlarda çok değerli olan "Kraliyet Moru" boyasının üretiminde kullanılırdı. Günümüzde ise alev geciktiricilerde, fotoğrafçılıkta ve bazı ilaçların yapımında kritik rol oynar.
+        </p>
+    </div>
+
+    <a href="../index.html" class="back-btn">← Tabloya Geri Dön</a>
+</div>
+
+</body>
+</html>

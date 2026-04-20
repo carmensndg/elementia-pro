@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kobalt (Co) | Elementia Detay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050507;
+            --card-bg: #121216;
+            --neon-cobalt: #ffe08d; /* Geçiş metali sarısı */
+            --cobalt-blue: #0047ab;
+            --text-main: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 850px;
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 15px rgba(255, 224, 141, 0.1);
+            border: 1px solid #222;
+            border-top: 5px solid var(--neon-cobalt);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .title-area h1 { 
+            margin: 0; 
+            font-size: 3rem; 
+            color: var(--neon-cobalt); 
+            text-shadow: 0 0 15px rgba(255, 224, 141, 0.2);
+        }
+        .title-area p { margin: 5px 0 0; color: #888; font-style: italic; }
+
+        .element-badge {
+            width: 110px; height: 110px;
+            background: linear-gradient(135deg, var(--neon-cobalt), #b8860b);
+            color: #000;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            border-radius: 15px; font-weight: bold;
+            box-shadow: 0 0 20px rgba(255, 224, 141, 0.3);
+        }
+
+        .element-badge .num { font-size: 1.3rem; }
+        .element-badge .sym { font-size: 3rem; line-height: 1; }
+
+        .chem-identity {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .info-box {
+            background: rgba(255, 224, 141, 0.03);
+            border: 1px solid rgba(255, 224, 141, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .info-box:hover { border-color: var(--neon-cobalt); transform: translateY(-3px); }
+
+        .info-box span { display: block; color: var(--neon-cobalt); font-size: 0.7rem; text-transform: uppercase; margin-bottom: 8px; font-weight: 800; }
+        .info-box code { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; color: #fff; }
+
+        .trends-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .trend-card {
+            background: #1a1a1e;
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 3px solid var(--neon-cobalt);
+            transition: 0.3s;
+        }
+        .trend-card:hover { background: #222; }
+
+        .trend-card h4 { margin: 0 0 8px 0; color: #fbc02d; font-size: 0.9rem; text-transform: uppercase; }
+        .trend-card p { margin: 0; font-size: 0.9rem; color: #bbb; line-height: 1.5; }
+
+        .content h3 { 
+            color: white; 
+            border-bottom: 1px solid #333; 
+            padding-bottom: 10px; 
+            margin-top: 30px; 
+            font-size: 1.4rem;
+        }
+        .content p { line-height: 1.7; color: #ccc; font-size: 1rem; }
+        .content strong { color: var(--neon-cobalt); }
+        .content .vitamin { color: #f06292; font-weight: bold; }
+        .content .blue-text { color: #448aff; font-weight: bold; }
+
+        .back-btn {
+            display: inline-block; 
+            margin-top: 30px;
+            text-decoration: none; 
+            background: linear-gradient(45deg, var(--neon-cobalt), #ffa000);
+            color: #000;
+            padding: 12px 25px; 
+            border-radius: 10px; 
+            font-weight: 800;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover { 
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 224, 141, 0.4);
+        }
+
+        @media (max-width: 600px) {
+            .chem-identity, .trends-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="title-area">
+            <h1>Kobalt (Cobalt)</h1>
+            <p>Sanatın derin mavisi ve teknolojinin güçlü mıknatısı.</p>
+        </div>
+        <div class="element-badge">
+            <span class="num">27</span>
+            <span class="sym">Co</span>
+        </div>
+    </div>
+
+    <div class="chem-identity">
+        <div class="info-box">
+            <span>Elektron Dizilimi</span>
+            <code>[Ar] 3d⁷ 4s²</code>
+        </div>
+        <div class="info-box">
+            <span>Yükseltgenme</span>
+            <code>+2, +3</code>
+        </div>
+        <div class="info-box">
+            <span>Atom Kütlesi</span>
+            <code>58.933 u</code>
+        </div>
+    </div>
+
+    <div class="trends-grid">
+        <div class="trend-card">
+            <h4>Manyetik Özellik</h4>
+            <p><strong>Ferromanyetik:</strong> Demir ve nikel gibi oda sıcaklığında doğal mıknatıslanma özelliği gösterir.</p>
+        </div>
+        <div class="trend-card">
+            <h4>Isı Direnci</h4>
+            <p>Erime noktası (1495°C) çok yüksektir; jet motorları ve türbin kanatlarında "süper alaşım" olarak kullanılır.</p>
+        </div>
+        <div class="trend-card">
+            <h4>Renk Karakteri</h4>
+            <p><span class="blue-text">Kobalt Mavisi:</span> Cam ve porselene binlerce yıldır verilen o meşhur derin mavi rengin kaynağıdır.</p>
+        </div>
+        <div class="trend-card">
+            <h4>Enerji Depolama</h4>
+            <p>Modern lityum-iyon bataryaların katot yapısında enerji yoğunluğunu artıran kritik bileşendir.</p>
+        </div>
+    </div>
+
+    <div class="content">
+        <h3>Kimyasal Kimlik</h3>
+        <p>
+            Kobalt, periyodik tablonun 9. grubunda yer alan sert ve parlak bir geçiş metalidir. Kimyasal özellikleri bakımından komşuları demir ve nikele çok benzer. Havada ve suda korozyona karşı oldukça dirençlidir. Doğada nadiren serbest halde bulunur; genellikle nikel cevherlerinin işlenmesi sırasında yan ürün olarak elde edilir.
+        </p>
+
+        
+
+        <h3>Biyolojik Mucize: B12</h3>
+        <p>
+            Kobalt, sadece bir sanayi metal değil, aynı zamanda yaşamın bir parçasıdır. İnsan sağlığı için kritik olan <span class="vitamin">B12 vitamininin (Kobalamin)</span> merkez atomudur. Bu vitamin eksikliğinde sinir sistemi hasarları ve ciddi anemi (kansızlık) görülür. İlginçtir ki, doğada hiçbir bitki veya hayvan B12 üretemez; bu görevi kobaltı işleyen özel bakteriler üstlenir.
+        </p>
+
+        
+
+        <h3>Mitolojik İsim: "Yeraltı Cini"</h3>
+        <p>
+            Kobaltın adı, Almanca yeraltı cini veya gulyabani anlamına gelen <strong>"Kobold"</strong> kelimesinden gelir. Orta Çağ madencileri, gümüşe benzeyen ama işlendiğinde zehirli gazlar (aslında içindeki arsenik) çıkaran bu cevherin, cinler tarafından gümüşün yerine konmuş lanetli bir madde olduğuna inanırdı.
+        </p>
+    </div>
+
+    <a href="../index.html" class="back-btn">← Tabloya Geri Dön</a>
+</div>
+
+</body>
+</html>

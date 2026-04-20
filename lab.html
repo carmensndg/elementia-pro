@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elementia Pro | Tam Akademik Laboratuvar</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0c;
+            --card-bg: #121216;
+            --neon-blue: #00d4ff;
+            --neon-purple: #9d50bb;
+            --text-main: #e0e0e0;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-dark); color: var(--text-main); margin: 0; }
+
+        .navbar {
+            width: 100%; padding: 15px 0; background: rgba(18, 18, 22, 0.95);
+            display: flex; justify-content: center; gap: 20px; border-bottom: 1px solid #333;
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .nav-link { 
+            text-decoration: none; color: white; padding: 10px 20px; border-radius: 8px;
+            font-weight: 800; text-transform: uppercase; transition: 0.4s;
+            background: linear-gradient(45deg, #00d4ff, #9d50bb);
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .container {
+            display: grid; grid-template-columns: 1.1fr 1.2fr; gap: 25px;
+            width: 98%; max-width: 1800px; margin: 20px auto;
+        }
+
+        .experiment-box, .academy-box { background: var(--card-bg); border-radius: 20px; padding: 25px; border: 1px solid #222; }
+        
+        .slot-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 15px 0; }
+        .lab-slot {
+            width: 50px; height: 70px; border: 2px dashed #444; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; font-weight: bold;
+            background: rgba(255,255,255,0.02); transition: 0.3s;
+        }
+        .lab-slot.active { border-style: solid; border-color: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); }
+        
+        .electron-panel {
+            background: #08080a; padding: 12px; border-radius: 12px; margin-bottom: 15px;
+            display: flex; align-items: center; justify-content: space-between; border: 1px solid #333;
+        }
+        .e-count { color: var(--neon-purple); font-size: 1.4rem; font-weight: bold; }
+        .e-btn { background: #222; border: 1px solid #444; color: white; padding: 5px 12px; cursor: pointer; border-radius: 5px; }
+
+        .grid-elements {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+            gap: 5px; max-height: 200px; overflow-y: auto; padding: 10px; background: #000; border-radius: 10px;
+        }
+        .el-btn { padding: 8px; background: #1a1a1e; border: 1px solid #333; color: white; cursor: pointer; border-radius: 5px; font-size: 0.8rem; }
+        .el-btn:hover { background: var(--neon-blue); color: black; }
+
+        .tabs { display: flex; gap: 5px; margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 10px; overflow-x: auto; }
+        .tab-btn { background: none; border: none; color: #666; cursor: pointer; padding: 10px; font-weight: bold; white-space: nowrap; transition: 0.3s; }
+        .tab-btn.active { color: var(--neon-blue); border-bottom: 2px solid var(--neon-blue); }
+
+        .content { display: none; font-size: 0.85rem; line-height: 1.5; height: 600px; overflow-y: auto; padding-right: 10px; }
+        .content.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.8rem; }
+        .table th, .table td { border: 1px solid #333; padding: 8px; text-align: left; }
+        .table th { background: #0d0d0f; color: var(--neon-purple); }
+
+        /* Çıktı Ekranı İçin Canlı Parlama Efekti */
+#output {
+    margin-top: 25px;
+    padding: 30px;
+    background: radial-gradient(circle at center, #1a1a2e 0%, #000 100%);
+    border-radius: 20px;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(0, 212, 255, 0.1);
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.5);
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Sentezlenen Molekül İsmi */
+#output h1 {
+    font-size: 4rem;
+    font-weight: 900;
+    margin: 0;
+    background: linear-gradient(to bottom, #fff 30%, #a2a2a2 100%);
+    -webkit-background-clip: text; /* Chrome, Safari, Edge için */
+    background-clip: text;         /* Standart uyumluluk için (Hatanın çözümü bu) */
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 15px rgba(0, 212, 255, 0.8));
+    animation: moleculeSpawn 0.6s ease-out;
+}
+
+/* Alt Bilgi Yazısı */
+#output p {
+    font-size: 1.4rem;
+    color: var(--neon-blue);
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    margin-top: 10px;
+    font-weight: bold;
+    text-shadow: 0 0 10px var(--neon-blue);
+}
+
+/* Animasyon: Molekülün "Doğuşu" */
+@keyframes moleculeSpawn {
+    0% { opacity: 0; transform: scale(0.5) translateY(20px); filter: blur(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+}
+
+/* Slotlar İçin Aktifleşme Efekti */
+.lab-slot.active {
+    border-color: var(--neon-blue);
+    background: rgba(0, 212, 255, 0.05);
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.4), inset 0 0 10px rgba(0, 212, 255, 0.2);
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Genel Buton Canlılığı */
+.action-btn {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(45deg, #00d4ff, #9d50bb);
+    transition: 0.3s;
+    z-index: 1;
+}
+
+.action-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: 0.5s;
+    z-index: -1;
+}
+
+.action-btn:hover::before {
+    left: 100%;
+}
+
+.action-btn:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 25px rgba(0, 212, 255, 0.6);
+}
+
+/* Akademik Panel Kartlarına Derinlik */
+.info-card {
+    transition: 0.3s;
+    cursor: default;
+}
+
+.info-card:hover {
+    background: rgba(255, 255, 255, 0.06);
+    transform: translateX(5px);
+    border-left-width: 8px;
+}
+
+.lab-special { 
+            background: linear-gradient(45deg, #00d4ff, #9d50bb) !important;
+            color: white !important;
+            border: none !important;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Yaylanma efekti */
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+            position: relative;
+            overflow: hidden; }
+        /* Style etiketi içine ekle veya eskisini bununla değiştir */
+
+        .lab-special:hover {
+            transform: scale(1.1) translateY(-3px); /* Büyüme ve yukarı kayma */
+            box-shadow: 0 8px 25px rgba(157, 80, 187, 0.6);
+            color: #fff !important;
+            letter-spacing: 2px; /* Harfler açılır */
+        }
+
+        /* Butonun içinden geçen parlama efekti */
+        .lab-special::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 20%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(30deg);
+            transition: all 0.5s;
+        }
+
+        .lab-special:hover::after {
+            left: 120%; /* Fare gelince ışık soldan sağa kayar */
+        }
+    </style>
+</head>
+<div style="position: fixed; bottom: 3%; right: 20px; font-size: 0.8rem; color: #555; font-family: monospace;">
+    Developed by <span style="color: var(--neon-blue);">Zeliha Nur Maden</span>
+</div>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="nav-link lab-special">Periyodik Tablo</a>
+    <a href="lab.html" class="nav-link lab-special">Laboratuvar</a>
+    <a href="oyun.html" class="nav-link lab-special">Oyunlar</a>
+</nav>
+
+<div class="container">
+    <div class="experiment-box">
+        <h2 style="text-align:center; color:var(--neon-blue); margin-top:0;">MOLEKÜLER SENTEZLEYİCİ</h2>
+        
+        <div style="display: flex; justify-content: center; gap: 8px; margin-bottom: 15px;">
+            <button class="e-btn" onclick="setMode(2)">İkili</button>
+            <button class="e-btn" onclick="setMode(4)">Dörtlü</button>
+            <button class="e-btn" onclick="setMode(12)">Gelişmiş</button>
+            <button class="e-btn" onclick="setMode(24)">Mega</button>
+        </div>
+
+        <div class="electron-panel">
+            <span>İyon Yükü:</span>
+            <div>
+                <button class="e-btn" onclick="changeE(-1)">-</button>
+                <span id="eDisplay" class="e-count">0</span>
+                <button class="e-btn" onclick="changeE(1)">+</button>
+            </div>
+        </div>
+
+        <div class="slot-container" id="slots"></div>
+        <div class="grid-elements" id="elGrid"></div>
+        <button class="action-btn" style="margin-top:20px;" onclick="synthesize()">ANALİZ ET & SENTEZLE</button>
+        <div id="output"></div>
+    </div>
+
+   <div class="academy-box">
+
+        <div class="tabs">
+
+            <button class="tab-btn active" onclick="tab(event, 'trends')">Periyodik Özellikler</button>
+
+            <button class="tab-btn" onclick="tab(event, 'atoms')">Atom Türleri</button>
+
+            <button class="tab-btn" onclick="tab(event, 'classes')">Sınıflar</button>
+
+            <button class="tab-btn" onclick="tab(event, 'bonding')">Bağlar & Polarite</button>
+
+        </div>
+
+
+
+       <div id="trends" class="content active">
+
+    <div class="info-card" style="border-left-color: #00d4ff;">
+
+        <h3 style="color:#00d4ff; margin-top:0;">📏 Atom Yarıçapı (Hacim)</h3>
+
+        <p>Atomun çekirdeği ile en dış katmandaki elektronu arasındaki mesafedir.</p>
+
+        <ul>
+
+            <li><b>Grupta (Aşağı):</b> Katman sayısı (yörünge) arttığı için çap <b>ARTAR</b>. (Kardan adamın gövdesi gibi).</li>
+
+            <li><b>Periyotta (Sağa):</b> Katman sayısı aynıdır ancak proton sayısı (çekirdek gücü) arttığı için elektronları daha güçlü çeker ve çap <b>AZALIR</b>.</li>
+
+            <li><b>İyon Çapı:</b> Bir atom elektron verirse (+) çapı küçülür, elektron alırsa (-) çapı büyür.</li>
+
+        </ul>
+
+    </div>
+
+
+
+    <div class="info-card" style="border-left-color: #9d50bb;">
+
+        <h3 style="color:#9d50bb; margin-top:0;">⚡ İyonlaşma Enerjisi (İ.E)</h3>
+
+        <p>Gaz halindeki nötr bir atomdan bir elektron koparmak için gereken minimum enerjidir.</p>
+
+        <ul>
+
+            <li><b>Genel Eğilim:</b> Çap ile ters orantılıdır. Çap küçüldükçe elektronu koparmak zorlaşır, enerji <b>ARTAR</b> (Sağa ve yukarı).</li>
+
+            <li><b>⚠️ Önemli İstisna (Küresel Simetri):</b> Aynı periyotta sıralama düz değildir:
+
+                <br><b style="color:var(--neon-purple)">1A < 3A < 2A < 4A < 6A < 5A < 7A < 8A</b>
+
+                <br>(3 aşağı 5 yukarı kuralı: 2A ve 5A küresel simetriden dolayı yanındakinden daha yüksektir).</li>
+
+        </ul>
+
+    </div>
+
+
+
+    <div class="info-card" style="border-left-color: #00ff88;">
+
+        <h3 style="color:#00ff88; margin-top:0;">🧲 Elektronegatiflik & Elektron İlgisi</h3>
+
+        <ul>
+
+            <li><b>Elektronegatiflik:</b> Bir atomun bağ elektronlarını kendine çekme yeteneğidir. Periyodik cetvelin şampiyonu <b>Flor (F)</b>'dur. 8A grubunun (soygazlar) bağ yapma eğilimi olmadığı için bu değerden bahsedilmez.</li>
+
+            <li><b>Elektron İlgisi:</b> Gaz haldeki atomun bir elektron alması sırasındaki enerji değişimidir. Genellikle ekzotermiktir. İstisna: <b>Klor (Cl)</b> atomunun elektron ilgisi Flor'dan daha yüksektir.</li>
+
+        </ul>
+
+    </div>
+
+
+
+    <div class="info-card" style="border-left-color: #ff4500;">
+
+        <h3 style="color:#ff4500; margin-top:0;">🛡️ Metalik ve Ametalik Aktiflik</h3>
+
+        <ul>
+
+            <li><b>Metalik Aktiflik:</b> Elektron verme eğilimidir. Çapın en büyük olduğu sol alt köşeye (Fransiyum - Fr) doğru <b>ARTAR</b>.</li>
+
+            <li><b>Ametalik Aktiflik:</b> Elektron alma eğilimidir. Çapın en küçük olduğu (soygazlar hariç) sağ üst köşeye (Flor - F) doğru <b>ARTAR</b>.</li>
+
+        </ul>
+
+    </div>
+
+
+
+    <table class="table">
+
+        <tr>
+
+            <th>Özellik</th>
+
+            <th>Aynı Periyotta (Sağa 👉)</th>
+
+            <th>Aynı Grupta (Aşağı 👇)</th>
+
+        </tr>
+
+        <tr>
+
+            <td>Atom Numarası</td>
+
+            <td style="color:#00ff88">Artar</td>
+
+            <td style="color:#00ff88">Artar</td>
+
+        </tr>
+
+        <tr>
+
+            <td>Atom Yarıçapı</td>
+
+            <td style="color:#ff4444">Azalır</td>
+
+            <td style="color:#00ff88">Artar</td>
+
+        </tr>
+
+        <tr>
+
+            <td>İyonlaşma Enerjisi</td>
+
+            <td style="color:#00ff88">Genellikle Artar</td>
+
+            <td style="color:#ff4444">Azalır</td>
+
+        </tr>
+
+        <tr>
+
+            <td>Elektronegatiflik</td>
+
+            <td style="color:#00ff88">Artar</td>
+
+            <td style="color:#ff4444">Azalır</td>
+
+        </tr>
+
+    </table>
+
+</div>
+
+
+
+        <div id="atoms" class="content">
+
+    <div class="info-card" style="border-left-color: #00d4ff;">
+
+        <h3 style="color:#00d4ff; margin-top:0;">🔹 İZOTOP ATOM (Aynı Proton, Farklı Nötron)</h3>
+
+        <p>Aynı elementin farklı kütleli atomlarıdır. Proton sayıları (atom numaraları) aynıdır.</p>
+
+        <ul>
+
+            <li><b>Kimyasal Özellik:</b> Aynıdır (Çünkü elektron ve proton sayıları aynıdır).</li>
+
+            <li><b>Fiziksel Özellik:</b> FARKLI'dır (Kütle ve nötron sayıları farklı olduğu için).</li>
+
+            <li><b>Örnek:</b> Hidrojen (¹H), Döteryum (²H), Trityum (³H). Hepsi Hidrojen'dir ama ağırlıkları farklıdır.</li>
+
+            <li><b>Not:</b> İzotop atomların oluşturduğu bileşiklerin kimyasal formülleri aynı, ancak kütleleri farklıdır ($H_2O$ ile $D_2O$ "Ağır Su" gibi).</li>
+
+        </ul>
+
+    </div>
+
+
+
+    <div class="info-card" style="border-left-color: #9d50bb;">
+
+        <h3 style="color:#9d50bb; margin-top:0;">🔹 İZOTON ATOM (Aynı Nötron, Farklı Proton)</h3>
+
+        <p>Nötron sayıları aynı, proton sayıları farklı olan farklı element atomlarıdır.</p>
+
+        <ul>
+
+            <li><b>Kimyasal Özellik:</b> FARKLI'dır (Protonları farklı olduğu için).</li>
+
+            <li><b>Fiziksel Özellik:</b> FARKLI'dır.</li>
+
+            <li><b>Örnek:</b> $_{11}^{23}Na$ ve $_{12}^{24}Mg$ atomlarının her ikisinin de nötron sayısı 12'dir.</li>
+
+        </ul>
+
+    </div>
+
+
+
+    <div class="info-card" style="border-left-color: #ff4500;">
+
+        <h3 style="color:#ff4500; margin-top:0;">🔹 İZOBAR ATOM (Aynı Kütle No)</h3>
+
+        <p>Kütle numaraları (Nükleon sayıları) aynı, proton sayıları farklı olan atomlardır.</p>
+
+        <ul>
+
+            <li><b>Karakteristik:</b> Tamamen farklı elementlerdir.</li>
+
+            <li><b>Fiziksel/Kimyasal Özellik:</b> Her ikisi de FARKLI'dır.</li>
+
+            <li><b>Örnek:</b> $_{19}^{40}K$ ve $_{20}^{40}Ca$. Toplam nükleon sayıları 40 olmasına rağmen kimlikleri tamamen farklıdır.</li>
+
+        </ul>
+
+    </div>
+
+
+
+    <div class="info-card" style="border-left-color: #ffd700;">
+
+        <h3 style="color:#ffd700; margin-top:0;">🔹 İZOELEKTRONİK (Aynı Elektron Dizilimi)</h3>
+
+        <p>Elektron sayıları ve <u>elektron dizilimleri</u> aynı, proton sayıları farklı olan taneciklerdir.</p>
+
+        <ul>
+
+            <li><b>Sıralama:</b> Genellikle bir soygaz ile ona yakın olan iyonlar arasında görülür.</li>
+
+            <li><b>Kimyasal Özellik:</b> FARKLI'dır (Çünkü proton sayıları farklıdır).</li>
+
+            <li><b>Çap Karşılaştırması:</b> Proton sayısı büyük olan, elektronları daha çok çekeceği için çapı daha KÜÇÜK olur.</li>
+
+            <li><b>Örnek:</b> $_{10}Ne$, $_{9}F^-$, $_{11}Na^+$. Hepsinin 10 elektronu vardır.</li>
+
+        </ul>
+
+    </div>
+
+
+
+    <table class="table">
+
+        <tr>
+
+            <th>Kavram</th>
+
+            <th>Aynı</th>
+
+            <th>Farklı</th>
+
+            <th>Kimyasal Özl.</th>
+
+        </tr>
+
+        <tr>
+
+            <td>İzotop</td>
+
+            <td>Proton</td>
+
+            <td>Nötron / Kütle</td>
+
+            <td>Aynı</td>
+
+        </tr>
+
+        <tr>
+
+            <td>İzoton</td>
+
+            <td>Nötron</td>
+
+            <td>Proton / Kütle</td>
+
+            <td>Farklı</td>
+
+        </tr>
+
+        <tr>
+
+            <td>İzobar</td>
+
+            <td>Kütle No</td>
+
+            <td>Proton / Nötron</td>
+
+            <td>Farklı</td>
+
+        </tr>
+
+        <tr>
+
+            <td>İzoelektronik</td>
+
+            <td>E- Dizilimi</td>
+
+            <td>Proton Sayısı</td>
+
+            <td>Farklı</td>
+
+        </tr>
+
+    </table>
+
+    <p style="font-size: 0.85rem; color: #aaa; font-style: italic; margin-top: 10px;">
+
+        *Not: İyonların izotopları karşılaştırılırken hem proton hem de elektron sayılarına bakılır. Her ikisi de aynıysa kimyasal özellik aynı kabul edilir.
+
+    </p>
+
+</div>
+
+        <div id="classes" class="content">
+
+    <div class="info-card" style="border-left-color: #ffd700;">
+
+        <h3 style="color:#ffd700; margin-top:0;">🟡 Metaller (Elektron Donörleri)</h3>
+
+        <p>Periyodik sistemin sol tarafında bulunurlar (1A, 2A, B grupları ve 3A'nın altı).</p>
+
+        <ul>
+
+            <li><b>Fiziksel:</b> Isı ve elektriği çok iyi iletirler (serbest elektron denizi sayesinde). Cıva hariç hepsi oda koşullarında katıdır.</li>
+
+            <li><b>Kimyasal:</b> Daima elektron vererek <b>Katyon (+)</b> oluştururlar. Kendi aralarında bileşik yapamazlar, <b>Metalik Bağ</b> ile alaşım oluştururlar.</li>
+
+            <li><b>Oksit Karakteri:</b> Metal oksitler genellikle <b>BAZİK</b> özellik gösterir (Örn: Na2O + H2O → 2NaOH).</li>
+
+        </ul>
+
+    </div>
+
+
+
+    <div class="info-card" style="border-left-color: #00ff88;">
+
+        <h3 style="color:#00ff88; margin-top:0;">🟢 Ametaller (Elektron Akseptörleri)</h3>
+
+        <p>Sağ tarafta (4A-7A) ve Hidrojen'i kapsayan gruptur.</p>
+
+        <ul>
+
+            <li><b>Fiziksel:</b> Katı halleri kırılgandır (tel ve levha olmazlar). Grafit hariç elektriği iletmezler.</li>
+
+            <li><b>Kimyasal:</b> Hem elektron alarak (-) hem de elektron ortaklaşa kullanarak bağ yapabilirler. Doğada genellikle moleküler halde bulunurlar (H2, O2, P4).</li>
+
+            <li><b>Oksit Karakteri:</b> Oksijence zengin ametal oksitler <b>ASİDİK</b> özellik gösterir (Örn: CO2, SO3).</li>
+
+        </ul>
+
+    </div>
+
+
+
+    <div class="info-card" style="border-left-color: #ff4500;">
+
+        <h3 style="color:#ff4500; margin-top:0;">🟠 Yarımetaller (Sınır Çizgisi)</h3>
+
+        <p>Bor (B), Silisyum (Si), Germanyum (Ge) gibi elementlerdir.</p>
+
+        <ul>
+
+            <li><b>Hibrit Özellik:</b> Fiziksel olarak metallere (parlaklık, katı hal), kimyasal olarak ametallere (kovalent bağ eğilimi) benzerler.</li>
+
+            <li><b>Yarı İletkenlik:</b> Sıcaklık arttıkça iletkenlikleri artar (Metallerin tam tersi!). Modern elektroniğin (işlemciler) temelidirler.</li>
+
+        </ul>
+
+    </div>
+
+
+
+    <div class="info-card" style="border-left-color: #bc13fe;">
+
+        <h3 style="color:#bc13fe; margin-top:0;">🟣 Soygazlar (İnert Elementler)</h3>
+
+        <p>8A grubu elementleridir.</p>
+
+        <ul>
+
+            <li><b>Kararlılık:</b> Değerlik orbitalleri tam doludur (ns² np⁶). Tepkimeye girmeye karşı aşırı isteksizdirler (İnert).</li>
+
+            <li><b>Fiziksel:</b> Hepsi gaz haldedir. Tek atomlu (monatomik) yapıda bulunurlar. Erime ve kaynama noktaları London kuvvetleri zayıf olduğu için çok düşüktür.</li>
+
+        </ul>
+
+    </div>
+
+
+
+    <table class="table">
+
+        <tr>
+
+            <th>Özellik</th>
+
+            <th>Metallik</th>
+
+            <th>Ametallik</th>
+
+        </tr>
+
+        <tr>
+
+            <td>Elektron Eğilimi</td>
+
+            <td>Verme (Elektropozitif)</td>
+
+            <td>Alma (Elektronegatif)</td>
+
+        </tr>
+
+        <tr>
+
+            <td>Bağ Türü</td>
+
+            <td>İyonik / Metalik</td>
+
+            <td>Kovalent / İyonik</td>
+
+        </tr>
+
+        <tr>
+
+            <td>Asit/Baz Karakteri</td>
+
+            <td>Bazik Oksit</td>
+
+            <td>Asidik Oksit</td>
+
+        </tr>
+
+    </table>
+
+</div>
+
+
+
+        <div id="bonding" class="content">
+
+    <h3 style="color:var(--neon-blue); border-bottom: 1px solid #333;">1. Kimyasal Bağ Türleri</h3>
+
+   
+
+    <div class="info-card">
+
+        <b>A) İyonik Bağ (Metal-Ametal):</b>
+
+        Elektronegatiflik farkı çok yüksek olan atomlar arasında <b>elektron alışverişi</b> ile oluşur. Kristal örgü yapısındadırlar, molekül yapılı değildirler.
+
+    </div>
+
+
+
+    <div class="info-card">
+
+        <b>B) Kovalent Bağ (Ametal-Ametal):</b>
+
+        Elektronların <b>ortaklaşa</b> kullanılmasıyla oluşur.
+
+        <ul>
+
+            <li><span style="color:var(--neon-purple)">Apolar:</span> Aynı iki ametal (O=O). Çekim kuvveti eşittir, kalıcı kutuplanma yoktur.</li>
+
+            <li><span style="color:var(--neon-blue)">Polar:</span> Farklı iki ametal (H-Cl). Elektronegatifliği fazla olan atom elektronları kendine daha çok çeker, kısmi negatif (δ-) yüklenir.</li>
+
+        </ul>
+
+    </div>
+
+
+
+    <h3 style="color:var(--neon-blue); border-bottom: 1px solid #333; margin-top:20px;">2. Molekül Polarlığı (Dipol Moment)</h3>
+
+    <p>Bir bağın polar olması, molekülün de polar olacağı anlamına gelmez! Önemli olan <b>geometri</b>dir.</p>
+
+   
+
+   
+
+
+
+    <table class="table">
+
+        <tr><th>Molekül</th><th>Bağ Türü</th><th>Molekül Türü</th><th>Neden?</th></tr>
+
+        <tr><td><b>H2O</b></td><td>Polar</td><td><b>POLAR</b></td><td>Kırık doğru yapı, merkez atomda (O) ortaklanmamış e- çifti var.</td></tr>
+
+        <tr><td><b>CO2</b></td><td>Polar</td><td><b>APOLAR</b></td><td>Doğrusal yapı, çekim kuvvetleri birbirini yok eder (Vektörel toplam sıfır).</td></tr>
+
+        <tr><td><b>NH3</b></td><td>Polar</td><td><b>POLAR</b></td><td>Üçgen piramit yapı, tepede e- çifti simetriyi bozar.</td></tr>
+
+        <tr><td><b>CH4</b></td><td>Polar</td><td><b>APOLAR</b></td><td>Düzgün dörtyüzlü, tam simetrik dağılım.</td></tr>
+
+    </table>
+
+
+
+    <div class="info-card" style="border-color: #ff4444;">
+
+        <b>💡 Altın Kural (VSEPR):</b> Eğer merkez atomun üzerinde (örneğin H2O'daki Oksijen gibi) <b>ortaklanmamış (boşta) elektron çifti</b> varsa, o molekül %99 ihtimalle <b>POLAR</b>'dır ve suda çözünür.
+
+    </div>
+
+
+
+    <h3 style="color:var(--neon-blue); border-bottom: 1px solid #333; margin-top:20px;">3. Zayıf Etkileşimler (Moleküller Arası)</h3>
+
+    <ul>
+
+        <li><b>Hidrojen Bağı:</b> F, O, N atomlarına bağlı H atomu içeren moleküllerde görülür. (En güçlü zayıf bağ).</li>
+
+        <li><b>Dipol-Dipol:</b> İki polar molekül arası çekim.</li>
+
+        <li><b>London Kuvvetleri:</b> Tüm moleküllerde (özellikle apolarlarda) görülen geçici kutuplanma.</li>
+
+    </ul>
+
+</div>
+
+    </div>
+
+</div>
+
+<script>
+// --- JAVASCRIPT BAŞLANGIÇ ---
+
+const els = ['H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar','K','Ca','Cr','Mn','Fe','Co','Ni','Cu','Zn','Br','Ag','Sn','I','Ba','Au','Hg','Pb'];
+let selection = [];
+let electrons = 0;
+let currentMode = 12;
+
+const moleculeLib = [
+    { elements: ['H', 'O'], counts: {'H': 2, 'O': 1}, name: "H<sub>2</sub>O", common: "Su", detail: "Yaşamın temel taşı, polar kovalent bağlı kırık doğru molekül." },
+    { elements: ['Cl', 'Na'], counts: {'Cl': 1, 'Na': 1}, name: "NaCl", common: "Sofra Tuzu", detail: "İyonik bağ, kübik kristal örgü yapısı." },
+    { elements: ['C', 'O'], counts: {'C': 1, 'O': 2}, name: "CO<sub>2</sub>", common: "Karbondioksit", detail: "Apolar molekül, doğrusal geometri." },
+    { elements: ['H', 'N'], counts: {'H': 3, 'N': 1}, name: "NH<sub>3</sub>", common: "Amonyak", detail: "Üçgen piramit yapılı zayıf baz." },
+    { elements: ['C', 'H', 'O'], counts: { 'C': 2, 'H': 4, 'O': 2 }, name: "CH<sub>3</sub>COOH", common: "Asetik Asit", detail: "Sirke asidi, organik bileşik." },
+    { elements: ['Cl', 'H'], counts: {'Cl': 1, 'H': 1}, name: "HCl", common: "Tuz Ruhu", detail: "Kuvvetli asit, polar yapılı." },
+    { elements: ['S', 'H', 'O'], counts: {'S': 1, 'H': 2, 'O': 4}, name: "H<sub>2</sub>SO<sub>4</sub>", common: "Zaç Yağı (Sülfirik Asit)", detail: "Sanayide ve laboratuvarlarda yaygın olarak kullanılan, renksiz, yağımsı, yoğun ve çok güçlü bir mineral asittir." },
+    { elements: ['C', 'H', 'O'], counts: {'C': 1, 'H': 1, 'O': 2}, name: "HCOOH", common: "Karınca Asiti", detail: "Renksiz, keskin kokulu ve en basit yapılı organik karboksilik asittir. " },
+    { elements: ['Ca', 'O'], counts: {'Ca': 1, 'O': 1}, name: "CaO", common: "Sönmemiş Kireç", detail: "Kireç taşının çok yüksek sıcaklıklarda yakılmasıyla elde edilen, beyaz renkli, bazik ve aşındırıcı bir kalsiyum oksit bileşiğidir." },
+    { elements: ['Ca', 'H', 'O'], counts: {'Ca': 1, 'H': 2, 'O': 2}, name: "Ca(OH)<sub>2</sub>", common: "Sönmüş Kireç", detail: "Sönmemiş kirecin su ile reaksiyona girmesiyle (söndürülmesi) elde edilen beyaz renkli, toz veya macun halinde güçlü bir bazik bileşiktir. " },
+    { elements: ['Ca', 'C', 'O'], counts: {'Ca': 1, 'C': 1,'O': 3 }, name: "CaCO<sub>3</sub>", common: "Kireç Taşı", detail: "Tortul kayaçlar grubunda yer alan doğal bir taştır." },
+    { elements: ['Na', 'O', 'H'], counts: {'Na': 1, 'O': 1, 'H':1 }, name: "NaOH", common: "Sud Kostik", detail: "Beyaz renkli, nem çekici, suda çözündüğünde yüksek ısı açığa çıkaran çok güçlü ve aşındırıcı bir bazdır." },
+    { elements: ['K', 'O', 'H'], counts: {'K': 1, 'O': 1, 'H': 1 }, name: "KOH", common: "Patos Kostik", detail: "Beyaz, katı, pullar veya granül formda bulunan, nem çekici (higroskopik) özelliğe sahip çok güçlü bir bazdır." },
+    { elements: ['Na', 'H', 'C', 'O'], counts: {'Na': 1, 'H': 1, 'C': 1, 'O': 3 }, name: "NaHCO<sub>3</sub>", common: "Yemek Sodası (Karbonat)", detail: "Beyaz, ince kristal yapılı, suda çözünebilen bazik bir tuzdur." },
+    { elements: ['Na', 'Cl', 'O'], counts: {'Na': 1, 'Cl': 1, 'O': 1 }, name: "NaClO", common: "Çamaşır Suyu", detail: "Suyla seyreltilmiş, beyazlatma, leke çıkarma ve dezenfeksiyon amacıyla kullanılan güçlü bir kimyasal bileşiktir." },
+    { elements: ['C', 'H', 'O'], counts: {'C': 1, 'O': 1, 'H': 4}, name: "CH<sub>3</sub>OH", common: "Metil Alkol", detail: "En basit yapılı, renksiz, uçucu ve oldukça zehirli bir alkol türüdür. " },
+    { elements: ['Al', 'O'], counts: {'Al': 2, 'O': 3 }, name: "Al<sub>2</sub>O<sub>3</sub>", common: "Alümina", detail: "Beyaz renkli, sert, yüksek erime noktasına sahip sentetik bir alüminyum oksit bileşiğidir. " },
+    { elements: ['Fe', 'S', 'O'], counts: {'Fe': 1, 'S': 1, 'O': 4 }, name: "FeSO<sub>4</sub>", common: "Kıbrıs Taşı", detail: "Eski dönemlerde ipek ve yün iplikleri boyamak için kullanılan lacivert renkli, iyonik yapıda bir maddedir." },
+    { elements: ['S', 'O'], counts: {'S': 1, 'O': 4}, charge: -2, name: "SO<sub>4</sub><sup>2-</sup>", common: "Sülfat İyonu", detail: "Sülfürik asidin köküdür, pek çok mineralin yapısında bulunur." },
+    { elements: ['N', 'O'], counts: {'N': 1, 'O': 3}, charge: -1, name: "NO<sub>3</sub><sup>-</sup>", common: "Nitrat İyonu", detail: "Gübre ve patlayıcı yapımında kullanılan önemli bir çok atomlu iyondur." },
+    { elements: ['O', 'H'], counts: {'O': 1, 'H': 1}, charge: -1, name: "OH<sup>-</sup>", common: "Hidroksit İyonu", detail: "Bazik özellik veren en temel anyondur." },
+    { elements: ['P', 'O'], counts: {'P': 1, 'O': 4}, charge: -3, name: "PO<sub>4</sub><sup>3-</sup>", common: "Fosfat İyonu", detail: "DNA ve ATP yapısında bulunan hayati bir köktür." },
+    { elements: ['N', 'H'], counts: {'N': 1, 'H': 4}, charge: 1, name: "NH<sub>4</sub><sup>+</sup>", common: "Amonyum İyonu", detail: "Zayıf bir asit özelliği gösteren katyondur." },
+    { elements: ['H'], counts: {'H': 1}, charge: +1, name: "H<sup>+</sup>", common: "Hidrojen İyonu", detail: "" },
+    { elements: ['L'], counts: {'L': 1}, charge: +1, name: "L<sup>+</sup>", common: "Lityum İyonu", detail: "" },
+    { elements: ['Na'], counts: {'Na': 1}, charge: +1, name: "Na<sup>+</sup>", common: "Sodyum İyonu", detail: "" },
+    { elements: ['K'], counts: {'K': 1}, charge: +1, name: "K<sup>+</sup>", common: "Fosfat İyonu", detail: "" },
+    { elements: ['Ag'], counts: {'Ag': 1}, charge: +1, name: "Ag<sup>+</sup>", common: "Gümüş İyonu", detail: "" },
+    { elements: ['Be'], counts: {'Be': 1}, charge: +2, name: "Ag<sup>+</sup>", common: "Berilyum İyonu", detail: "" },
+    { elements: ['Mg'], counts: {'Mg': 1}, charge: +2, name: "Ag<sup>+</sup>", common: "Magnezyum İyonu", detail: "" },
+    { elements: ['Ca'], counts: {'Ca': 1}, charge: +2, name: "Ag<sup>+</sup>", common: "Kalsiyum İyonu", detail: "" },
+    { elements: ['Ba'], counts: {'Ba': 1}, charge: +2, name: "Ag<sup>+</sup>", common: "Baryum İyonu", detail: "" },
+    { elements: ['Zn'], counts: {'Zn': 1}, charge: +2, name: "Ag<sup>+</sup>", common: "Çinko İyonu", detail: "" },
+    { elements: ['Al'], counts: {'Al': 1}, charge: +3, name: "Ag<sup>+</sup>", common: "Alüminyum İyonu", detail: "" },
+    { elements: ['H'], counts: {'H': 1}, charge: -1, name: "H<sup>-</sup>", common: "Hidrür İyonu", detail: "" },
+    { elements: ['F'], counts: {'L': 1}, charge: -1, name: "L<sup>-</sup>", common: "Florür İyonu", detail: "" },
+    { elements: ['Cl'], counts: {'Cl': 1}, charge: -1, name: "Cl<sup>-</sup>", common: "Klorür İyonu", detail: "" },
+    { elements: ['Br'], counts: {'Br': 1}, charge: -1, name: "Br<sup>-</sup>", common: "Bromür İyonu", detail: "" },
+    { elements: ['I'], counts: {'I': 1}, charge: -1, name: "I<sup>-</sup>", common: "İyodür İyonu", detail: "" },
+    { elements: ['C', 'N'], counts: {'C': 1, 'N': 1}, charge: -1, name: "CN<sup>-</sup>", common: "Siyanür İyonu", detail: "" },
+    { elements: ['C', 'H', 'O'], counts: {'C': 2, 'H': 3, 'O': 2}, charge: -1, name: "CH<sub>3</sub>COO<sup>-</sup>", common: "Asetat İyonu", detail: "" },
+    { elements: ['O'], counts: {'O': 1}, charge: -2, name: "O<sup>-2</sup>", common: "Oksit İyonu", detail: "" },
+    { elements: ['S'], counts: {'S': 1}, charge: -2, name: "Ag<sup>-2</sup>", common: "Sülfür İyonu", detail: "" },
+    { elements: ['C', 'O'], counts: {'C': 1, 'O': 3}, charge: -2, name: "CO<sub>3</sub><sup>-2</sup>", common: "Karbonat İyonu", detail: "" },
+    { elements: ['N'], counts: {'N': 1}, charge: -3, name: "N<sup>-3</sup>", common: "Nitrür İyonu", detail: "" },
+    { elements: ['P'], counts: {'P': 1}, charge: -3, name: "P<sup>-3</sup>", common: "Fosfür İyonu", detail: "" },
+    { elements: ['C'], counts: {'C': 1}, charge: -4, name: "C<sup>-4</sup>", common: "Karbür İyonu", detail: "" },
+    { elements: ['Cu'], counts: {'Cu': 1}, charge: +2, name: "Cu<sup>+2</sup>", common: "Bakır (II) İyonu", detail: "" },
+    { elements: ['Hg'], counts: {'Hg': 1}, charge: +2, name: "Hg<sup>+2</sup>", common: "Cıva (II) İyonu", detail: "" },
+    { elements: ['Fe'], counts: {'Fe': 1}, charge: +2, name: "Fe<sup>+2</sup>", common: "Demir (II) İyonu", detail: "" },
+    { elements: ['Sn'], counts: {'Sn': 1}, charge: +2, name: "Sn<sup>+2</sup>", common: "Kalay (II) İyonu", detail: "" },
+    { elements: ['Pb'], counts: {'Pb': 1}, charge: +2, name: "Pb<sup>+2</sup>", common: "Kurşun (II) İyonu", detail: "" },
+    { elements: ['Fe'], counts: {'Fe': 1}, charge: +3, name: "Fe<sup>+3</sup>", common: "Demir (III) İyonu", detail: "" },
+    { elements: ['Sn'], counts: {'Sn': 1}, charge: +4, name: "Sn<sup>+4</sup>", common: "Kalay (IV) İyonu", detail: "" },
+    { elements: ['Pb'], counts: {'Pb': 1}, charge: +4, name: "Pb<sup>+4</sup>", common: "Kurşun (IV) İyonu", detail: "" },
+
+    { elements: ['Cu'], counts: {'Cu': 1}, charge: +1, name: "Cu<sup>+</sup>", common: "Bakır (I) İyonu", detail: "" },
+    { elements: ['Hg'], counts: {'Hg': 1}, charge: +1, name: "Hg<sup>+</sup>", common: "Cıva (I) İyonu", detail: "" },
+    
+
+];
+
+// Element butonlarını oluştur
+const grid = document.getElementById('elGrid');
+els.forEach(e => {
+    let btn = document.createElement('button');
+    btn.className = 'el-btn';
+    btn.innerText = e;
+    btn.onclick = () => {
+        if(selection.length < currentMode) {
+            selection.push(e);
+            update();
+        }
+    };
+    grid.appendChild(btn);
+});
+
+function synthesize() {
+    const out = document.getElementById('output');
+    const activeSelection = selection.filter(el => el && el !== "?");
+    
+    let selectedCounts = {};
+    activeSelection.forEach(el => { 
+        selectedCounts[el] = (selectedCounts[el] || 0) + 1; 
+    });
+    
+    let uniqueSelected = Object.keys(selectedCounts).sort();
+    let found = false;
+
+    if (activeSelection.length === 0 && electrons === 0) {
+        out.innerHTML = `<b style="color:#ff4444">⚠️ Önce element seçmelisin!</b>`;
+        return;
+    }
+
+    // KÜTÜPHANE KONTROLÜ (Hem Bileşikler Hem de Kök İyonlar İçin)
+    for (let mol of moleculeLib) {
+        let molEls = [...mol.elements].sort();
+        let targetCharge = mol.charge || 0; // Eğer kütüphanede charge yoksa 0 varsay
+
+        // 1. Element türleri aynı mı?
+        if (JSON.stringify(uniqueSelected) === JSON.stringify(molEls)) {
+            let match = true;
+            
+            // 2. Element sayıları aynı mı?
+            for (let el in mol.counts) {
+                if (selectedCounts[el] !== mol.counts[el]) match = false;
+            }
+            
+            // 3. Toplam atom sayısı tutuyor mu?
+            const totalMolAtoms = Object.values(mol.counts).reduce((a, b) => a + b, 0);
+            if (activeSelection.length !== totalMolAtoms) match = false;
+
+            // 4. İYON YÜKÜ TUTUYOR MU? (Kritik nokta)
+            if (electrons !== targetCharge) match = false;
+
+            if (match) {
+                out.innerHTML = `
+                    <h1>${mol.name}</h1>
+                    <p>${mol.common.toUpperCase()}</p>
+                    <div style="color:#ccc; font-size:1rem; margin-top:15px; max-width:400px; text-align:center;">
+                        ${mol.detail}
+                    </div>
+                `;
+                found = true;
+                break;
+            }
+        }
+    }
+
+    // Eğer kütüphanede yoksa ama kullanıcı bir yük girdiyse (Genel İyon Gösterimi)
+    if (!found && electrons !== 0) {
+        let formula = activeSelection.join("");
+        let chargeText = electrons > 0 ? '+' + electrons : electrons;
+        out.innerHTML = `<h1>${formula}<sup>${chargeText}</sup></h1><p>Bilinmeyen İyon</p>`;
+        found = true;
+    }
+
+    if (!found) {
+        out.innerHTML = `<h1>?</h1><p>Bilinmeyen Bileşik</p><span style="color:#666">Kütüphanede bu kombinasyon yok.</span>`;
+    }
+
+    // Temizleme süresi
+    setTimeout(() => {
+        selection = [];
+        electrons = 0;
+        document.getElementById('eDisplay').innerText = "0";
+        update();
+        out.innerHTML = "";
+    }, 8000);
+}
+
+// Yardımcı Fonksiyonlar
+function setMode(m) {
+    currentMode = m;
+    selection = [];
+    createSlots();
+    update();
+}
+
+function createSlots() {
+    const container = document.getElementById('slots');
+    container.innerHTML = '';
+    for(let i=0; i<currentMode; i++) {
+        let slot = document.createElement('div');
+        slot.className = 'lab-slot';
+        slot.id = `s${i}`;
+        slot.innerText = '?';
+        container.appendChild(slot);
+    }
+}
+
+function update() {
+    for(let i=0; i<currentMode; i++) {
+        const s = document.getElementById(`s${i}`);
+        if(s) {
+            s.innerText = selection[i] || "?";
+            s.className = selection[i] ? 'lab-slot active' : 'lab-slot';
+        }
+    }
+}
+
+function changeE(v) {
+    electrons += v;
+    document.getElementById('eDisplay').innerText = electrons;
+}
+
+function tab(e, id) {
+    document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    e.currentTarget.classList.add('active');
+}
+
+// İlk açılışta slotları oluştur
+createSlots();
+
+// --- JAVASCRIPT BİTİŞ ---
+</script>
+</body>
+</html>

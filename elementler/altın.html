@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Altın (Au) | Elementia Detay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050507;
+            --card-bg: #121216;
+            --neon-blue: #00d4ff;
+            --neon-purple: #9d50bb;
+            --neon-gold: #ffd700; /* Altın için özel renk */
+            --neon-green: #00ff88;
+            --text-main: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 850px;
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 15px rgba(0, 212, 255, 0.1);
+            border: 1px solid #222;
+            border-top: 5px solid var(--neon-gold); /* Üst şerit rengi */
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .title-area h1 { 
+            margin: 0; 
+            font-size: 3rem; 
+            color: var(--neon-gold); 
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+        .title-area p { margin: 5px 0 0; color: #888; font-style: italic; }
+
+        .element-badge {
+            width: 110px; height: 110px;
+            background: linear-gradient(135deg, var(--neon-gold), #b8860b);
+            color: #000;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            border-radius: 15px; font-weight: bold;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .element-badge .num { font-size: 1.3rem; }
+        .element-badge .sym { font-size: 3rem; line-height: 1; }
+
+        .chem-identity {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .info-box {
+            background: rgba(255, 215, 0, 0.03);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .info-box:hover { border-color: var(--neon-gold); transform: translateY(-3px); }
+
+        .info-box span { display: block; color: var(--neon-gold); font-size: 0.7rem; text-transform: uppercase; margin-bottom: 8px; font-weight: 800; }
+        .info-box code { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; color: #fff; }
+
+        .trends-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .trend-card {
+            background: #1a1a1e;
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 3px solid var(--neon-gold);
+            transition: 0.3s;
+        }
+        .trend-card:hover { background: #222; }
+
+        .trend-card h4 { margin: 0 0 8px 0; color: var(--neon-gold); font-size: 0.9rem; text-transform: uppercase; }
+        .trend-card p { margin: 0; font-size: 0.9rem; color: #bbb; line-height: 1.5; }
+
+        .content h3 { 
+            color: white; 
+            border-bottom: 1px solid #333; 
+            padding-bottom: 10px; 
+            margin-top: 30px; 
+            font-size: 1.4rem;
+        }
+        .content p { line-height: 1.7; color: #ccc; font-size: 1rem; }
+
+        .back-btn {
+            display: inline-block; 
+            margin-top: 30px;
+            text-decoration: none; 
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            color: white;
+            padding: 12px 25px; 
+            border-radius: 10px; 
+            font-weight: 800;
+            text-transform: uppercase;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .back-btn:hover { 
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(157, 80, 187, 0.5);
+        }
+
+        @media (max-width: 600px) {
+            .chem-identity, .trends-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="title-area">
+            <h1>Altın (Gold)</h1>
+            <p>Paslanmayan asaletin simgesi</p>
+        </div>
+        <div class="element-badge">
+            <span class="num">79</span>
+            <span class="sym">Au</span>
+        </div>
+    </div>
+
+    <div class="chem-identity">
+        <div class="info-box">
+            <span>Elektron Dizilimi</span>
+            <code>[Xe] 4f¹⁴ 5d¹⁰ 6s¹</code>
+        </div>
+        <div class="info-box">
+            <span>Yükseltgenme</span>
+            <code>+1, +3</code>
+        </div>
+        <div class="info-box">
+            <span>Atom Kütlesi</span>
+            <code>196.97 u</code>
+        </div>
+    </div>
+
+    <div class="trends-grid">
+        <div class="trend-card">
+            <h4>Elektronegatiflik</h4>
+            <p>2.54 (Pauling) - Metaller arasındaki en yüksek değerlerden biridir.</p>
+        </div>
+        <div class="trend-card">
+            <h4>Elektron İlgisi</h4>
+            <p>222.8 kJ/mol - Elektron çekme isteği çok yüksektir.</p>
+        </div>
+        <div class="trend-card">
+            <h4>Metalik Karakter</h4>
+            <p>Yumuşak, sarı renkli, sünek ve kimyasal olarak tepkisiz.</p>
+        </div>
+        <div class="trend-card">
+            <h4>Dövülebilirlik</h4>
+            <p>Tüm metaller içinde en ince hale getirilebilen elementtir.</p>
+        </div>
+    </div>
+
+    <div class="content">
+        <h3>Kimyasal Kimlik</h3>
+        <p>Altın, parlak sarı rengi ve doğada bozulmadan kalabilmesiyle binlerce yıldır insanlığın ilgisini çekmiştir. Sadece "Kral Suyu" adı verilen özel bir karışımda çözünebilir.</p>
+        
+        <h3>Biliyor muydunuz?</h3>
+        <p>1 gram altın dövülerek yaklaşık 1 metrekarelik devasa bir levha haline getirilebilir. Ayrıca astronot kasklarının vizörlerinde radyasyon koruması için kullanılır.</p>
+    </div>
+
+    <a href="../index.html" class="back-btn">← Tabloya Geri Dön</a>
+</div>
+
+</body>
+</html>

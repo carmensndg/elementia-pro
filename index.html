@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elementia Pro | İnteraktif Kimya Veritabanı</title>
+    <style>
+
+        :root {
+            --bg-dark: #0a0a0c;
+            --card-bg: #16161a;
+            --neon-blue: #00d4ff;
+            --text-main: #e0e0e0;
+            --cell-size: 58px;
+            --gap: 4px;
+
+            /* Grup Renkleri */
+            --reactive-nonmetal: #2d4a22;
+            --noble-gas: #3e2252;
+            --alkali-metal: #522222;
+            --alkaline-earth: #523a22;
+            --metalloid: #224a4a;
+            --halogen: #222d52;
+            --post-transition-metal: #22523a;
+            --transition-metal: #3d3d22;
+            --lanthanide: #522244;
+            --actinide: #442233;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .navbar {
+            width: 100%; padding: 15px 0; background: rgba(22, 22, 26, 0.98);
+            position: sticky; top: 0; z-index: 1000; display: flex;
+            justify-content: center; gap: 25px; border-bottom: 1px solid #333;
+        }
+
+        .nav-link { text-decoration: none; color: #888; padding: 8px 18px; transition: 0.3s; }
+        .lab-special { 
+            background: linear-gradient(45deg, #00d4ff, #9d50bb) !important;
+            color: white !important;
+            border: none !important;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Yaylanma efekti */
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+            position: relative;
+            overflow: hidden; }
+        /* Style etiketi içine ekle veya eskisini bununla değiştir */
+
+        .lab-special:hover {
+            transform: scale(1.1) translateY(-3px); /* Büyüme ve yukarı kayma */
+            box-shadow: 0 8px 25px rgba(157, 80, 187, 0.6);
+            color: #fff !important;
+            letter-spacing: 2px; /* Harfler açılır */
+        }
+
+        /* Butonun içinden geçen parlama efekti */
+        .lab-special::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 20%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(30deg);
+            transition: all 0.5s;
+        }
+
+        .lab-special:hover::after {
+            left: 120%; /* Fare gelince ışık soldan sağa kayar */
+        }
+
+        .header-section { text-align: center; padding: 30px 20px; }
+        .header-section h1 { 
+        font-size: 3.5rem;
+        font-weight: 800;
+        letter-spacing: 8px;
+        text-transform: uppercase;
+        color: #fff;
+        text-shadow: 0 0 10px rgba(0, 212, 255, 0.8),
+                 0 0 20px rgba(0, 212, 255, 0.4);
+        margin: 0;
+        }
+
+        .table-wrapper { padding: 20px; overflow-x: auto; width: 98%; display: flex; justify-content: center; }
+
+        .periodic-table {
+            display: grid;
+            grid-template-columns: repeat(18, var(--cell-size));
+            grid-template-rows: repeat(10, var(--cell-size));
+            grid-gap: var(--gap);
+        }
+
+        .element {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: var(--card-bg); border-radius: 4px; text-decoration: none;
+            color: rgba(255,255,255,0.15); /* Sayfası olmayanlar sönük */
+            position: relative; border: 1px solid rgba(255,255,255,0.03);
+            transition: 0.2s; pointer-events: none;
+        }
+
+        /* Aktif Elementler */
+        .element.active {
+            color: #fff; pointer-events: auto;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .element.active:hover {
+            transform: scale(1.25); z-index: 100;
+            box-shadow: 0 0 25px var(--neon-blue);
+            border-color: var(--neon-blue);
+        }
+
+        .at-num { position: absolute; top: 4px; left: 6px; font-size: 0.6rem; }
+        .sym { font-size: 1.1rem; font-weight: bold; }
+        .name { font-size: 0.45rem; opacity: 0.6; text-align: center; width: 90%; overflow: hidden; }
+
+        /* Gruplar */
+        .reactive-nonmetal { background: var(--reactive-nonmetal); }
+        .noble-gas { background: var(--noble-gas); }
+        .alkali-metal { background: var(--alkali-metal); }
+        .alkaline-earth { background: var(--alkaline-earth); }
+        .metalloid { background: var(--metalloid); }
+        .halogen { background: var(--halogen); }
+        .post-transition-metal { background: var(--post-transition-metal); }
+        .transition-metal { background: var(--transition-metal); }
+        .lanthanide { background: var(--lanthanide); }
+        .actinide { background: var(--actinide); }
+
+        
+
+        
+    </style>
+</head>
+<div style="position: fixed; bottom: 3%; right: 20px; font-size: 0.8rem; color: #555; font-family: monospace;">
+    Developed by <span style="color: var(--neon-blue);">Zeliha Nur Maden</span>
+</div>
+<body>
+
+<nav class="navbar"> 
+    <a href="index.html" class="nav-link lab-special">Periyodik Tablo</a>
+    <a href="lab.html" class="nav-link lab-special">Laboratuvar</a>
+    <a href="oyun.html" class="nav-link lab-special">Oyunlar</a>
+</nav>
+
+<div class="header-section">
+    <h1>ELEMENTİA PRO</h1>
+    <p>Kapsamlı Kimyasal Element Veritabanı</p>
+</div>
+
+<div class="table-wrapper">
+    <div class="periodic-table" id="periodicTable"></div>
+</div>
+
+<script>
+    // 118 Elementin Tam Listesi [No, Sembol, İsim, Grup, X, Y, Link(Opsiyonel)]
+    const elementData = [
+        [1, "H", "Hidrojen", "reactive-nonmetal", 1, 1, "elementler/hidrojen.html"], 
+        [2, "He", "Helyum", "noble-gas", 18, 1, "elementler/helyum.html"],
+        [3, "Li", "Lityum", "alkali-metal", 1, 2, "elementler/lityum.html"], 
+        [4, "Be", "Berilyum", "alkaline-earth", 2, 2, "elementler/berilyum.html"],
+        [5, "B", "Bor", "metalloid", 13, 2, "elementler/bor.html"], 
+        [6, "C", "Karbon", "reactive-nonmetal", 14, 2, "elementler/karbon.html"],
+        [7, "N", "Azot", "reactive-nonmetal", 15, 2, "elementler/azot.html"], 
+        [8, "O", "Oksijen", "reactive-nonmetal", 16, 2, "elementler/oksijen.html"],
+        [9, "F", "Flor", "halogen", 17, 2, "elementler/flor.html"], 
+        [10, "Ne", "Neon", "noble-gas", 18, 2, "elementler/neon.html"],
+        [11, "Na", "Sodyum", "alkali-metal", 1, 3, "elementler/sodyum.html"], 
+        [12, "Mg", "Magnezyum", "alkaline-earth", 2, 3, "elementler/magnezyum.html"],
+        [13, "Al", "Alüminyum", "post-transition-metal", 13, 3, "elementler/alüminyum.html"], 
+        [14, "Si", "Silisyum", "metalloid", 14, 3, "elementler/silisyum.html"],
+        [15, "P", "Fosfor", "reactive-nonmetal", 15, 3, "elementler/fosfor.html"], 
+        [16, "S", "Kükürt", "reactive-nonmetal", 16, 3, "elementler/kükürt.html"],
+        [17, "Cl", "Klor", "halogen", 17, 3, "elementler/klor.html"], 
+        [18, "Ar", "Argon", "noble-gas", 18, 3, "elementler/argon.html"],
+        [19, "K", "Potasyum", "alkali-metal", 1, 4, "elementler/potasyum.html"], 
+        [20, "Ca", "Kalsiyum", "alkaline-earth", 2, 4, "elementler/kalsiyum.html"],
+        [21, "Sc", "Skandiyum", "transition-metal", 3, 4], 
+        [22, "Ti", "Titanyum", "transition-metal", 4, 4], 
+        [23, "V", "Vanadyum", "transition-metal", 5, 4],
+        [24, "Cr", "Krom", "transition-metal", 6, 4, "elementler/krom.html"], 
+        [25, "Mn", "Mangan", "transition-metal", 7, 4, "elementler/mangan.html"],
+        [26, "Fe", "Demir", "transition-metal", 8, 4, "elementler/demir.html"], 
+        [27, "Co", "Kobalt", "transition-metal", 9, 4, "elementler/kobalt.html"], 
+        [28, "Ni", "Nikel", "transition-metal", 10, 4, "elementler/nikel.html"],
+        [29, "Cu", "Bakır", "transition-metal", 11, 4, "elementler/bakır.html"], 
+        [30, "Zn", "Çinko", "transition-metal", 12, 4, "elementler/çinko.html"],
+        [31, "Ga", "Galyum", "post-transition-metal", 13, 4], 
+        [32, "Ge", "Germanyum", "metalloid", 14, 4], 
+        [33, "As", "Arsenik", "metalloid", 15, 4],
+        [34, "Se", "Selenyum", "reactive-nonmetal", 16, 4], 
+        [35, "Br", "Brom", "halogen", 17, 4, "elementler/brom.html"], 
+        [36, "Kr", "Kripton", "noble-gas", 18, 4],
+        [37, "Rb", "Rubidyum", "alkali-metal", 1, 5], 
+        [38, "Sr", "Stronsiyum", "alkaline-earth", 2, 5], 
+        [39, "Y", "İtriyum", "transition-metal", 3, 5],
+        [40, "Zr", "Zirkonyum", "transition-metal", 4, 5], 
+        [41, "Nb", "Niyobyum", "transition-metal", 5, 5], 
+        [42, "Mo", "Molibden", "transition-metal", 6, 5],
+        [43, "Tc", "Teknesyum", "transition-metal", 7, 5], 
+        [44, "Ru", "Rutenyum", "transition-metal", 8, 5], 
+        [45, "Rh", "Rodyum", "transition-metal", 9, 5],
+        [46, "Pd", "Paladyum", "transition-metal", 10, 5], 
+        [47, "Ag", "Gümüş", "transition-metal", 11, 5, "elementler/gümüs.html"], 
+        [48, "Cd", "Kadmiyum", "transition-metal", 12, 5],
+        [49, "In", "İndiyum", "post-transition-metal", 13, 5], 
+        [50, "Sn", "Kalay", "post-transition-metal", 14, 5, "elementler/kalay.html"], 
+        [51, "Sb", "Antimon", "metalloid", 15, 5],
+        [52, "Te", "Tellür", "metalloid", 16, 5], 
+        [53, "I", "İyot", "halogen", 17, 5, "elementler/iyot.html"], 
+        [54, "Xe", "Ksenon", "noble-gas", 18, 5],
+        [55, "Cs", "Sezyum", "alkali-metal", 1, 6], 
+        [56, "Ba", "Baryum", "alkaline-earth", 2, 6, "elementler/baryum.html"], 
+        [57, "La-Lu", "Lantanit", "lanthanide", 3, 6],
+        [72, "Hf", "Hafniyum", "transition-metal", 4, 6], 
+        [73, "Ta", "Tantal", "transition-metal", 5, 6], 
+        [74, "W", "Volfram", "transition-metal", 6, 6],
+        [75, "Re", "Renyum", "transition-metal", 7, 6], 
+        [76, "Os", "Osmiyum", "transition-metal", 8, 6], 
+        [77, "Ir", "İridyum", "transition-metal", 9, 6],
+        [78, "Pt", "Platin", "transition-metal", 10, 6], 
+        [79, "Au", "Altın", "transition-metal", 11, 6, "elementler/altın.html"], 
+        [80, "Hg", "Cıva", "transition-metal", 12, 6, "elementler/cıva.html"],
+        [81, "Tl", "Talyum", "post-transition-metal", 13, 6], 
+        [82, "Pb", "Kurşun", "post-transition-metal", 14, 6, "elementler/kurşun.html"], 
+        [83, "Bi", "Bismut", "post-transition-metal", 15, 6],
+        [84, "Po", "Polonyum", "post-transition-metal", 16, 6], 
+        [85, "At", "Astatin", "halogen", 17, 6], 
+        [86, "Rn", "Radon", "noble-gas", 18, 6],
+        [87, "Fr", "Fransiyum", "alkali-metal", 1, 7], 
+        [88, "Ra", "Radyum", "alkaline-earth", 2, 7], 
+        [89, "Ac-Lr", "Aktinit", "actinide", 3, 7],
+        [104, "Rf", "Rutherfordiyum", "transition-metal", 4, 7], 
+        [105, "Db", "Dubniyum", "transition-metal", 5, 7], 
+        [106, "Sg", "Seaborgiyum", "transition-metal", 6, 7],
+        [107, "Bh", "Bohriyum", "transition-metal", 7, 7], 
+        [108, "Hs", "Hassiyum", "transition-metal", 8, 7], 
+        [109, "Mt", "Meitneriyum", "transition-metal", 9, 7],
+        [110, "Ds", "Darmstadtiyum", "transition-metal", 10, 7], 
+        [111, "Rg", "Röntgenyum", "transition-metal", 11, 7], 
+        [112, "Cn", "Kopernikyum", "transition-metal", 12, 7],
+        [113, "Nh", "Nihonyum", "post-transition-metal", 13, 7], 
+        [114, "Fl", "Fleroviyum", "post-transition-metal", 14, 7], 
+        [115, "Mc", "Moskovyum", "post-transition-metal", 15, 7],
+        [116, "Lv", "Livermoryum", "post-transition-metal", 16, 7], 
+        [117, "Ts", "Tennessin", "halogen", 17, 7], 
+        [118, "Og", "Oganesson", "noble-gas", 18, 7],
+
+        // Lantanitler (Alt Satır 1)
+        [57, "La", "Lantan", "lanthanide", 4, 9], [58, "Ce", "Seryum", "lanthanide", 5, 9], [59, "Pr", "Praseodim", "lanthanide", 6, 9],
+        [60, "Nd", "Neodim", "lanthanide", 7, 9], [61, "Pm", "Prometyum", "lanthanide", 8, 9], [62, "Sm", "Samaryum", "lanthanide", 9, 9],
+        [63, "Eu", "Europiyum", "lanthanide", 10, 9], [64, "Gd", "Gadolinyum", "lanthanide", 11, 9], [65, "Tb", "Terbiyum", "lanthanide", 12, 9],
+        [66, "Dy", "Disprozyum", "lanthanide", 13, 9], [67, "Ho", "Holmiyum", "lanthanide", 14, 9], [68, "Er", "Erbiyum", "lanthanide", 15, 9],
+        [69, "Tm", "Tulyum", "lanthanide", 16, 9], [70, "Yb", "İterbiyum", "lanthanide", 17, 9], [71, "Lu", "Lutesyum", "lanthanide", 18, 9],
+
+        // Aktinitler (Alt Satır 2)
+        [89, "Ac", "Aktinyum", "actinide", 4, 10], [90, "Th", "Toryum", "actinide", 5, 10], [91, "Pa", "Protaktinyum", "actinide", 6, 10],
+        [92, "U", "Uranyum", "actinide", 7, 10], [93, "Np", "Neptunyum", "actinide", 8, 10], [94, "Pu", "Plutonyum", "actinide", 9, 10],
+        [95, "Am", "Amerikyum", "actinide", 10, 10], [96, "Cm", "Küriyum", "actinide", 11, 10], [97, "Bk", "Berkelyum", "actinide", 12, 10],
+        [98, "Cf", "Kaliforniyum", "actinide", 13, 10], [99, "Es", "Aynştaynyum", "actinide", 14, 10], [100, "Fm", "Fermiyum", "actinide", 15, 10],
+        [101, "Md", "Mendelevyum", "actinide", 16, 10], [102, "No", "Nobelyum", "actinide", 17, 10], [103, "Lr", "Lavrensiyum", "actinide", 18, 10]
+    ];
+
+    const table = document.getElementById('periodicTable');
+
+    elementData.forEach(([no, sym, name, type, x, y, url]) => {
+        const el = document.createElement('a');
+        el.className = `element ${type}`;
+        if (url) {
+            el.href = url;
+            el.classList.add('active');
+        }
+        el.style.gridColumn = x;
+        el.style.gridRow = y;
+        el.innerHTML = `
+            <span class="at-num">${no}</span>
+            <span class="sym">${sym}</span>
+            <span class="name">${name}</span>
+        `;
+        table.appendChild(el);
+    });
+</script>
+</body>
+</html>
